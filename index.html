@@ -725,14 +725,16 @@ function rrPath(x,px,py,w,h,r){
   x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);
   x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();
 }
-function drawBambooStick(x,cx,cy,h,color,dark,width){
+function drawBambooStick(x,cx,cy,h,color,dark,width,accent){
   var w=width||h*0.38;
   x.fillStyle=color;
   rrPath(x,cx-w/2,cy-h/2,w,h,w*0.46);x.fill();
-  x.strokeStyle=dark;x.lineWidth=3;x.stroke();
-  x.fillStyle='rgba(255,255,255,0.88)';
-  x.fillRect(cx-w/2+2,cy-3.5,w-4,7);
-  x.strokeStyle='rgba(255,255,255,0.55)';x.lineWidth=4;x.lineCap='round';
+  x.strokeStyle=dark;x.lineWidth=accent?4.5:3;x.stroke();
+  /* 빨간 대나무는 흰 마디 띠를 얇고 옅게 해서 빨강이 묻히지 않게 한다 */
+  x.fillStyle=accent?'rgba(255,205,205,0.85)':'rgba(255,255,255,0.88)';
+  x.fillRect(cx-w/2+2,cy-(accent?2.5:3.5),w-4,accent?5:7);
+  x.strokeStyle=accent?'rgba(255,255,255,0.35)':'rgba(255,255,255,0.55)';
+  x.lineWidth=4;x.lineCap='round';
   x.beginPath();x.moveTo(cx-w*0.22,cy-h*0.34);x.lineTo(cx-w*0.22,cy-h*0.10);x.stroke();
   x.beginPath();x.moveTo(cx-w*0.22,cy+h*0.12);x.lineTo(cx-w*0.22,cy+h*0.34);x.stroke();
 }
@@ -814,10 +816,14 @@ function tileFaceCanvas(type,red){
   }else if(type<9){
     var num=type+1,redSticks=BAMBOO_RED_STICKS[num]||[];
     BAMBOO_LAYOUTS[num].forEach(function(p,idx){
-      /* 적색패는 전체 빨강, 일반 5·7·9삭은 지정 위치만 빨강·나머지 녹색 */
+      /* 적색패는 전체 빨강, 일반 5·7·9삭은 지정 위치만 빨강·나머지 녹색.
+         섞인 빨간 대나무(5삭 가운데·7삭 위 가운데·9삭 가운데 줄)는
+         진한 크림슨으로 굵게 그려 작은 손패에서도 확실히 보이게 한다 */
       var stickRed=red||redSticks.indexOf(idx)>=0;
+      var mixedRed=stickRed&&!red;
       drawBambooStick(x,p[0]*256,p[1]*360,BAMBOO_H[num],
-        stickRed?'#d32f2f':'#1b7a43',stickRed?'#8e1414':'#0f5132');
+        stickRed?'#e60012':'#1b7a43',stickRed?'#8f0010':'#0f5132',
+        mixedRed?BAMBOO_H[num]*0.48:undefined,mixedRed);
     });
   }else{
     x.fillStyle=type===CHUN?'#c62828':'#1b7a43';
@@ -2857,7 +2863,10 @@ document.addEventListener('pointerdown',resumeAudio,{once:true});
    없는 환경(미리보기 등)에서는 조용히 건너뛰고 게임은 그대로 동작한다. */
 if('serviceWorker' in navigator&&/^https?:$/.test(window.location.protocol)){
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    /* updateViaCache:'none' + update()로 옛 sw.js/페이지가 캐시에 남아
+       배포 후에도 이전 그림이 보이는 일을 막는다 */
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+      .then(function(reg){return reg.update()}).catch(function(){});
   });
 }
 

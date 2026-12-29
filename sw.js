@@ -4,7 +4,7 @@
    이미지·스크립트 같은 자산은 캐시 우선 + 백그라운드 갱신이에요. */
 'use strict';
 
-var CACHE_NAME = 'mini-mahjong-v1';
+var CACHE_NAME = 'mini-mahjong-v2';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -51,9 +51,10 @@ self.addEventListener('fetch', function (event) {
     url.pathname.endsWith('/') || url.pathname.endsWith('.html');
 
   if (isPage) {
-    /* 네트워크 우선: 온라인이면 항상 최신 index.html, 오프라인이면 캐시 */
+    /* 네트워크 우선 + no-store: HTTP 캐시(GitHub Pages max-age)까지 우회해
+       배포 직후에도 항상 최신 index.html, 오프라인이면 캐시 */
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-store' }).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE_NAME).then(function (cache) { cache.put('./index.html', copy); });
         return res;
