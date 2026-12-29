@@ -52,8 +52,8 @@
   #roundInfo .round{font-family:"Noto Serif KR",serif;font-weight:900;font-size:19px;letter-spacing:.06em;color:#fff}
   #roundInfo .round b{color:#ffd166}
   #roundInfo .sub{font-size:11.5px;color:#a9c6ff;margin-top:1px;display:flex;gap:10px;align-items:center}
-  .miniTile{display:inline-block;width:22px;height:30px;border-radius:3px;overflow:hidden;
-    box-shadow:0 0 8px rgba(255,209,102,.8);vertical-align:-9px;margin-left:3px;background:#fdf6df}
+  .miniTile{display:inline-block;flex:none;width:26px;height:36px;border-radius:3px;overflow:hidden;
+    box-shadow:0 0 8px rgba(255,209,102,.8);vertical-align:-12px;margin-left:3px;background:#fdf6df}
   .miniTile img{width:100%;height:100%;display:block;object-fit:cover}
   .miniTile.big{width:40px;height:54px;vertical-align:middle;margin:0 2px 4px;
     box-shadow:0 3px 8px rgba(0,0,0,.5)}
@@ -828,7 +828,7 @@ function tileFaceURL(type,red){
   return faceURLCache[key];
 }
 function tileImgHTML(tile){
-  return '<img src="'+tileFaceURL(tile.t,!!tile.red)+'" alt="'+tileName(tile)+'">';
+  return '<img decoding="sync" src="'+tileFaceURL(tile.t,!!tile.red)+'" alt="'+tileName(tile)+'">';
 }
 
 </script>
@@ -872,6 +872,8 @@ function tileBackTexture(){
   x.restore();
   var tex=new THREE.CanvasTexture(c);
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;
+  tex.generateMipmaps=true;tex.needsUpdate=true;
   return tex;
 }
 function hexCss(n){return '#'+('000000'+n.toString(16)).slice(-6)}
@@ -953,7 +955,9 @@ function initThree(){
   scene=new THREE.Scene();
   scene.background=new THREE.Color(0x070b1d);
   scene.fog=new THREE.Fog(0x0a1030,26,58);
-  camera=new THREE.PerspectiveCamera(46,window.innerWidth/window.innerHeight,0.1,140);
+  /* near를 바짝 붙이면 휴대폰 깊이 버퍼에서 패 그림판이 몸체에 가려져
+     하얀 빈 패로 보인다 — 카메라와 테이블 사이 거리보다 훨씬 작게만 둔다 */
+  camera=new THREE.PerspectiveCamera(46,window.innerWidth/window.innerHeight,1.2,90);
   clock={last:performance.now()};
   raycaster=new THREE.Raycaster();pointerV=new THREE.Vector2();
 
@@ -978,13 +982,21 @@ function initThree(){
   tileFaceGeo=new THREE.PlaneGeometry(TILE_W-0.035,TILE_H-0.035);
   bodyMat=new THREE.MeshStandardMaterial({color:0xfdf6df,roughness:0.32,metalness:0.02});
   backSlabMat=new THREE.MeshStandardMaterial({color:0x0a5e73,roughness:0.38,metalness:0.08});
+  /* 그림판은 몸체 표면보다 확실히 앞에 두고 polygonOffset으로 깊이 우선순위를
+     보장한다. 안 그러면 모바일 GPU에서 몸체가 그림판을 덮어 하얗게 보인다 */
   for(var t=0;t<TYPE_COUNT;t++)for(var r=0;r<2;r++){
     var ftex=new THREE.CanvasTexture(tileFaceCanvas(t,!!r));
     ftex.colorSpace=THREE.SRGBColorSpace;ftex.anisotropy=8;
-    faceMats[t*2+r]=new THREE.MeshStandardMaterial({map:ftex,roughness:0.34,metalness:0.02,alphaTest:0.45,
-      emissive:0x2e2e2e,emissiveMap:ftex});
+    ftex.minFilter=THREE.LinearMipmapLinearFilter;ftex.magFilter=THREE.LinearFilter;
+    ftex.generateMipmaps=true;ftex.needsUpdate=true;
+    faceMats[t*2+r]=new THREE.MeshStandardMaterial({map:ftex,color:0xf2f2f2,roughness:0.34,metalness:0.02,alphaTest:0.45,
+      side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
+      emissive:0x3d3d3d,emissiveMap:ftex});
   }
-  backMat=new THREE.MeshStandardMaterial({map:tileBackTexture(),roughness:0.38,metalness:0.06,alphaTest:0.45});
+  var backTex=tileBackTexture();
+  backMat=new THREE.MeshStandardMaterial({map:backTex,roughness:0.38,metalness:0.06,alphaTest:0.45,
+    side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
+    emissive:0x4a4a4a,emissiveMap:backTex});
 
   buildEnvironment();
   buildTable();
@@ -1004,7 +1016,7 @@ function initThree(){
       composer=new THREE.EffectComposer(renderer);
       composer.addPass(new THREE.RenderPass(scene,camera));
       var bloom=new THREE.UnrealBloomPass(
-        new THREE.Vector2(window.innerWidth/2,window.innerHeight/2),0.5,0.3,0.92);
+        new THREE.Vector2(window.innerWidth/2,window.innerHeight/2),0.45,0.3,0.97);
       composer.addPass(bloom);
       if(THREE.OutputPass)composer.addPass(new THREE.OutputPass());
     }
@@ -1581,7 +1593,7 @@ function makeTileMesh(tile,mode){
     var back=new THREE.Mesh(tileBackGeo,backSlabMat);
     back.position.z=-0.14;back.castShadow=mode!=='back';g.add(back);
     var backFace=new THREE.Mesh(tileFaceGeo,backMat);
-    backFace.position.z=-0.225;backFace.rotation.y=Math.PI;g.add(backFace);
+    backFace.position.z=-0.242;backFace.rotation.y=Math.PI;g.add(backFace);
   }
   var body=new THREE.Mesh(tileBodyGeo,mode==='back'?backSlabMat:bodyMat);
   body.position.z=mode==='flat'?0:0.07;
@@ -1589,7 +1601,7 @@ function makeTileMesh(tile,mode){
   g.add(body);
   if(mode!=='back'){
     var face=new THREE.Mesh(tileFaceGeo,faceMats[tile.t*2+(tile.red?1:0)]);
-    face.position.z=mode==='flat'?0.155:0.225;g.add(face);
+    face.position.z=mode==='flat'?0.176:0.246;g.add(face);
   }
   g.userData.tile=tile;
   return g;
@@ -1597,8 +1609,9 @@ function makeTileMesh(tile,mode){
 function clearGroup(gr){
   while(gr.children.length)gr.remove(gr.children[0]);
 }
-function handXPositions(n,hasDrawn){
-  var spacing=0.70,gap=hasDrawn?0.36:0;
+function handXPositions(n,hasDrawn,spacing){
+  spacing=spacing||0.70;
+  var gap=hasDrawn?0.36:0;
   var total=(n-1)*spacing+gap,start=-total/2,out=[];
   for(var i=0;i<n;i++)out.push(start+i*spacing+(hasDrawn&&i===n-1?gap:0));
   return out;
@@ -1607,11 +1620,15 @@ function renderHands3D(players){
   playerTileMeshes=[];
   players.forEach(function(p,seat){
     var gr=handGroups[seat];clearGroup(gr);
-    var n=p.hand.length,xs=handXPositions(n,p.drawnIndex>=0&&n===6);
+    var n=p.hand.length,xs=handXPositions(n,p.drawnIndex>=0&&n===6,seat===0?0.70:0.80);
     p.hand.forEach(function(tile,i){
       var mesh=makeTileMesh(tile,seat===0?undefined:'back');
       mesh.position.set(xs[i],TILE_H/2-0.02,4.74);
       mesh.rotation.x=-0.30;
+      /* 상대 손패는 그대로 두면 카메라에서 옆면만 보여 뒷면 무늬가 안 보인다.
+         카메라 쪽으로 살짝 돌려 벚꽃 뒷면이 보이게 한다 */
+      if(seat===1)mesh.rotation.y=0.48;
+      else if(seat===2)mesh.rotation.y=-0.48;
       mesh.userData.tileIndex=i;
       mesh.userData.baseY=mesh.position.y;
       mesh.userData.baseZ=mesh.position.z;
