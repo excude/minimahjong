@@ -702,7 +702,9 @@ function chooseDiscardIndex(hand6,doraType,isDealer,skill){
 
 /* ================= 패 그림 (캔버스) =================
    1삭은 참새, 2~9삭은 대나무, 발은 녹색 發, 중은 적색 中.
-   적색패는 전체를 붉게 칠하고 오른쪽 위에 별 표시를 단다. */
+   일반 5·7·9삭은 실제 참새작처럼 빨강·녹색 대나무가 섞여 있다
+   (5삭 가운데, 7삭 위 가운데, 9삭 가운데 줄이 빨강).
+   적색패 1장만 대나무 전체가 빨강이며 오른쪽 위에 별 표시를 단다. */
 var BAMBOO_LAYOUTS={
   2:[[0.50,0.27],[0.50,0.73]],
   3:[[0.50,0.22],[0.32,0.68],[0.68,0.68]],
@@ -714,13 +716,17 @@ var BAMBOO_LAYOUTS={
   9:[[0.24,0.18],[0.50,0.18],[0.76,0.18],[0.24,0.50],[0.50,0.50],[0.76,0.50],[0.24,0.82],[0.50,0.82],[0.76,0.82]]
 };
 var BAMBOO_H={2:118,3:104,4:108,5:90,6:86,7:78,8:70,9:86};
+/* 일반 패에서 빨갛게 칠할 대나무 위치 (BAMBOO_LAYOUTS의 인덱스).
+   5삭: 가운데 1개, 7삭: 위 가운데 1개, 9삭: 가운데 줄 3개.
+   2·3·4·6·8삭 일반 패는 전부 녹색이다. */
+var BAMBOO_RED_STICKS={5:[2],7:[0],9:[1,4,7]};
 function rrPath(x,px,py,w,h,r){
   x.beginPath();x.moveTo(px+r,py);
   x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);
   x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();
 }
-function drawBambooStick(x,cx,cy,h,color,dark){
-  var w=h*0.38;
+function drawBambooStick(x,cx,cy,h,color,dark,width){
+  var w=width||h*0.38;
   x.fillStyle=color;
   rrPath(x,cx-w/2,cy-h/2,w,h,w*0.46);x.fill();
   x.strokeStyle=dark;x.lineWidth=3;x.stroke();
@@ -734,10 +740,16 @@ function drawSparrow(x,red){
   var main=red?'#d32f2f':'#2e9e5b';
   var dark=red?'#8e1414':'#17663a';
   var wing=red?'#a51d1d':'#1b7a43';
+  /* 참새 뒤 대나무: 일반 1삭은 녹색·빨강·녹색, 적색 1삭은 전부 빨강 */
+  [92,128,164].forEach(function(sx,i){
+    var stickRed=red||i===1;
+    drawBambooStick(x,sx,128,168,
+      stickRed?'#d32f2f':'#1b7a43',stickRed?'#8e1414':'#0f5132',26);
+  });
   /* 나뭇가지 */
-  x.strokeStyle='#7a4a21';x.lineWidth=13;x.lineCap='round';
+  x.strokeStyle=red?'#8e1414':'#7a4a21';x.lineWidth=13;x.lineCap='round';
   x.beginPath();x.moveTo(34,308);x.quadraticCurveTo(128,282,222,238);x.stroke();
-  x.fillStyle='#43a047';
+  x.fillStyle=red?'#c62828':'#43a047';
   [[58,286,-0.8],[196,252,0.7],[88,300,-0.4]].forEach(function(l){
     x.save();x.translate(l[0],l[1]);x.rotate(l[2]);
     x.beginPath();x.ellipse(0,0,13,30,0,0,Math.PI*2);x.fill();x.restore();
@@ -769,7 +781,7 @@ function drawSparrow(x,red){
   x.beginPath();x.moveTo(172,62);x.quadraticCurveTo(168,36,154,26);x.stroke();
   /* 부리 */
   x.beginPath();x.moveTo(210,100);x.lineTo(240,112);x.lineTo(208,124);x.closePath();
-  x.fillStyle='#fb8c00';x.fill();
+  x.fillStyle=red?'#a51d1d':'#fb8c00';x.fill();
   /* 눈 */
   x.beginPath();x.arc(186,98,8,0,Math.PI*2);x.fillStyle='#212121';x.fill();
   x.beginPath();x.arc(189,95,3,0,Math.PI*2);x.fillStyle='#fff';x.fill();
@@ -777,7 +789,7 @@ function drawSparrow(x,red){
   x.beginPath();x.arc(204,128,9,0,Math.PI*2);
   x.fillStyle='rgba(255,105,150,0.75)';x.fill();
   /* 발 */
-  x.strokeStyle='#e65100';x.lineWidth=5;
+  x.strokeStyle=red?'#8e1414':'#e65100';x.lineWidth=5;
   x.beginPath();x.moveTo(138,264);x.lineTo(136,282);x.stroke();
   x.beginPath();x.moveTo(162,256);x.lineTo(164,274);x.stroke();
 }
@@ -800,9 +812,12 @@ function tileFaceCanvas(type,red){
   if(type===0){
     drawSparrow(x,red);
   }else if(type<9){
-    var num=type+1,color=red?'#d32f2f':'#1b7a43',dark=red?'#8e1414':'#0f5132';
-    BAMBOO_LAYOUTS[num].forEach(function(p){
-      drawBambooStick(x,p[0]*256,p[1]*360,BAMBOO_H[num],color,dark);
+    var num=type+1,redSticks=BAMBOO_RED_STICKS[num]||[];
+    BAMBOO_LAYOUTS[num].forEach(function(p,idx){
+      /* 적색패는 전체 빨강, 일반 5·7·9삭은 지정 위치만 빨강·나머지 녹색 */
+      var stickRed=red||redSticks.indexOf(idx)>=0;
+      drawBambooStick(x,p[0]*256,p[1]*360,BAMBOO_H[num],
+        stickRed?'#d32f2f':'#1b7a43',stickRed?'#8e1414':'#0f5132');
     });
   }else{
     x.fillStyle=type===CHUN?'#c62828':'#1b7a43';
