@@ -11,7 +11,7 @@ if [ ! -d .git ]; then
   read -r REMOTE
   git remote add origin "$REMOTE"
 fi
-git add index.html .nojekyll README.md commit.sh
+git add -A
 MSG="미니마작 업데이트 $(date '+%Y-%m-%d %H:%M')"
 git commit -m "$MSG" || echo "변경 사항이 없어요."
 git push -u origin main
