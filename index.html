@@ -4,14 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
 <link rel="manifest" href="assets/manifest.webmanifest" />
 <meta name="theme-color" content="#0d0a26" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="미니마작" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+<!-- iOS는 SVG 아이콘을 못 읽어, 아래 스크립트가 내장 이미지로 PNG를 만들어 이 href를 교체한다 -->
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon.svg" />
 <title>미니마작</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -429,7 +430,7 @@
 
 <div id="navi">
   <div id="naviBubble"></div>
-  <div id="naviCard"><img src="assets/akari.webp" alt="내비게이터 아카리">
+  <div id="naviCard"><img data-mm-img="akari" alt="내비게이터 아카리">
     <div id="naviName">아카리 ♪</div>
   </div>
 </div>
@@ -457,7 +458,7 @@
         <button class="ghostBtn" id="previewBtn">연출 미리보기</button>
       </div>
     </div>
-    <div id="startImg"><img src="assets/akari.webp" alt="아카리 일러스트">
+    <div id="startImg"><img data-mm-img="akari" alt="아카리 일러스트">
       <div class="cap"><span>CV. 아카리</span> 「오늘의 패운, 제가 봐드릴게요!」</div>
     </div>
   </div>
@@ -466,7 +467,7 @@
 <div id="cutin">
   <div class="speed"></div>
   <div class="band"></div>
-  <img id="cutinImg" src="assets/akari.webp" alt="">
+  <img id="cutinImg" data-mm-img="akari" alt="">
   <div id="cutinText"><div id="cutinKanji">榮和</div><div id="cutinSub">론!</div></div>
 </div>
 
@@ -530,7 +531,7 @@
     <p id="storyScene"></p>
     <div id="storyCast"></div>
     <div id="storyDialog">
-      <img id="storyFace" src="assets/akari.webp" alt="">
+      <img id="storyFace" data-mm-img="akari" alt="">
       <div><div id="storySpeaker"></div><div id="storyText"></div></div>
     </div>
     <div id="storyDots"></div>
@@ -553,6 +554,11 @@
 </div>
 
 <div id="errBox"></div>
+<!-- 캐릭터 이미지는 바이너리 대신 base64 텍스트 파일(img-*.js)로 담겨 있다.
+     GitHub에 텍스트 파일만 푸시해도 이미지가 전부 동작하게 하기 위해서다. -->
+<script src="assets/img-main.js"></script>
+<script src="assets/img-chars-a.js"></script>
+<script src="assets/img-chars-b.js"></script>
 <script src="assets/three.min.js"></script>
 <script>
 'use strict';
@@ -564,6 +570,44 @@ var $=function(id){return document.getElementById(id)};
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
 var rand=function(a){return a[Math.floor(Math.random()*a.length)]};
+
+/* ================= 내장 캐릭터 이미지 =================
+   바이너리 이미지 파일은 GitHub 커넥터로 직접 푸시할 수 없어서,
+   표시 크기로 줄인 WebP를 assets/img-*.js 텍스트 파일에 base64로 담아 두고
+   여기서 Blob URL로 디코딩해 쓴다. 평소 코드 수정은 index.html(+sw.js)만
+   푸시하면 자동 배포되고, img-*.js는 이미지가 바뀔 때만 다시 푸시하면 된다.
+   서비스 워커가 img-*.js를 캐시 우선으로 잡으므로 재방문 로딩도 빠르다. */
+var imgURLCache={};
+function imgSrc(key){
+  if(!key)return '';
+  if(imgURLCache[key])return imgURLCache[key];
+  var b64=(window.MM_IMG||{})[key];
+  if(!b64)return '';
+  try{
+    var bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    imgURLCache[key]=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+  }catch(e){return ''}
+  return imgURLCache[key];
+}
+/* HTML에 data-mm-img로 표시한 이미지(아카리) 채우기 */
+document.querySelectorAll('img[data-mm-img]').forEach(function(el){
+  el.src=imgSrc(el.getAttribute('data-mm-img'));
+});
+/* iOS apple-touch-icon은 SVG를 못 읽으므로 내장 아이콘을 PNG로 바꿔 끼운다 */
+(function(){
+  var iconURL=imgSrc('icon');if(!iconURL)return;
+  var im=new Image();
+  im.onload=function(){
+    try{
+      var cv=document.createElement('canvas');cv.width=cv.height=180;
+      cv.getContext('2d').drawImage(im,0,0,180,180);
+      var apple=document.querySelector('link[rel="apple-touch-icon"]');
+      if(apple)apple.href=cv.toDataURL('image/png');
+    }catch(e){}
+  };
+  im.src=iconURL;
+})();
 var REDUCED=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= 참새작 패 정의 =================
@@ -2412,9 +2456,9 @@ function stopBGM(){
 var META=[
   {name:'플레이어',avatar:'雀',color:'linear-gradient(145deg,#ff4fa3,#c2185b)'},
   {name:'쿠로네',avatar:'黑',color:'linear-gradient(145deg,#5e35b1,#311b92)',
-   img:'assets/kurone.webp',cls:'kurone'},
+   img:imgSrc('kurone'),cls:'kurone'},
   {name:'미코토',avatar:'巫',color:'linear-gradient(145deg,#00897b,#004d40)',
-   img:'assets/mikoto.webp',cls:'mikoto'}
+   img:imgSrc('mikoto'),cls:'mikoto'}
 ];
 var LINES={
   /* 라운드 시작 첫 반응: 전 라운드 결과별로 나누고, 직전 문구는 반복하지 않는다.
@@ -2499,10 +2543,10 @@ var STAGES=[
  clear:'첫 조각을 되찾았어요! 조각에서 봄바람 냄새가 나요. 다음은 대나무 찻집이에요, 플레이어!',
  fail:'으으, 첫 조각이 눈앞에서… 괜찮아요, 소지금 40점으로 다시 도전해요!',
  chars:[
-  {name:'쿠로네',role:'밤거리의 검은 고양이',img:'assets/kurone.webp',cls:'kurone',color:'#b388ff',skill:0.03,def:0.4,
+  {name:'쿠로네',role:'밤거리의 검은 고양이',img:'kurone',cls:'kurone',color:'#b388ff',skill:0.03,def:0.4,
    intro:'후후, 봄의 패 조각이 탐나? 그럼 날 파산시키고 가져가 봐.',
    win:'후후, 잡았어.',think:'…냥.',clear:'졌다… 조각은 네 거야. 대신 다음엔 안 봐줘.',fail:'후후, 아직 멀었어, 플레이어.'},
-  {name:'미코토',role:'신사의 무녀',img:'assets/mikoto.webp',cls:'mikoto',color:'#4dffc3',skill:0,def:0.5,
+  {name:'미코토',role:'신사의 무녀',img:'mikoto',cls:'mikoto',color:'#4dffc3',skill:0,def:0.5,
    intro:'신령님께서 오늘의 대국을 지켜보고 계세요. 정정당당히 겨뤄요.',
    win:'신령님의 인도예요.',think:'음… 기도 중이에요.',clear:'신령님도 인정하셨어요. 조각을 맡길게요.',fail:'마음을 가다듬고 다시 오세요.'}]},
 {title:'대나무 찻집',ep:'말차 향과 느린 승부',decor:'bamboo',
@@ -2512,10 +2556,10 @@ var STAGES=[
  clear:'두 번째 조각 획득! 찻집 주인님이 말차까지 대접해줬어요. 다음은 네온 시장이에요!',
  fail:'말차는 맛있었지만 조각은 다음 기회에… 다시 도전해요, 플레이어!',
  chars:[
-  {name:'사사',img:'assets/chars/sasa.webp',role:'대나무 찻집 주인',hair:'bun',hairC:'#1d4a2e',eye:'#2e9e5b',outfit:'#2e6b45',accent:'#a8e063',bg:['#0d3d20','#051f10'],pat:'leaf',acc:'flower',mouth:'smile',skill:0.02,def:0.65,
+  {name:'사사',img:'sasa',role:'대나무 찻집 주인',hair:'bun',hairC:'#1d4a2e',eye:'#2e9e5b',outfit:'#2e6b45',accent:'#a8e063',bg:['#0d3d20','#051f10'],pat:'leaf',acc:'flower',mouth:'smile',skill:0.02,def:0.65,
    intro:'어서 오세요. 차 한 잔 드시고, 천천히 겨뤄볼까요?',
    win:'차분함이 이겼네요.',think:'후후, 차 향이 좋네요.',clear:'어머, 제 패배예요. 조각과 말차, 둘 다 드릴게요.',fail:'급하면 차가 식어요. 천천히 다시 오세요.'},
-  {name:'린',img:'assets/chars/rin.webp',role:'말차 장인',hair:'bob',hairC:'#7ac74f',eye:'#33691e',outfit:'#f5f0dc',accent:'#69f0ae',bg:['#1b5e20','#0a2e12'],pat:'dot',acc:'ribbon',mouth:'smile',skill:-0.02,def:0.3,
+  {name:'린',img:'rin',role:'말차 장인',hair:'bob',hairC:'#7ac74f',eye:'#33691e',outfit:'#f5f0dc',accent:'#69f0ae',bg:['#1b5e20','#0a2e12'],pat:'dot',acc:'ribbon',mouth:'smile',skill:-0.02,def:0.3,
    intro:'제 말차처럼 진한 승부, 보여드릴게요!',
    win:'거품처럼 가볍게 이겼어요!',think:'음~ 몇 도가 좋을까…',clear:'완패예요! 조각, 가져가세요.',fail:'아직 제 말차가 더 진하네요!'}]},
 {title:'네온 시장',ep:'흥정은 패로 한다',decor:'market',
@@ -2525,10 +2569,10 @@ var STAGES=[
  clear:'세 번째 조각, 낙찰 완료! 시장 사람들이 박수쳐줬어요. 다음은 달빛 항구예요!',
  fail:'흥정 실패… 그래도 시장은 밤새 열려 있어요. 다시 도전해요!',
  chars:[
-  {name:'모모',img:'assets/chars/momo.webp',role:'야시장 상인',hair:'twin',hairC:'#ff6fae',eye:'#c2185b',outfit:'#ff8a3d',accent:'#ffd166',bg:['#4a0e36','#1c0516'],pat:'star',acc:'bell',mouth:'open',skill:0.04,def:0.25,
+  {name:'모모',img:'momo',role:'야시장 상인',hair:'twin',hairC:'#ff6fae',eye:'#c2185b',outfit:'#ff8a3d',accent:'#ffd166',bg:['#4a0e36','#1c0516'],pat:'star',acc:'bell',mouth:'open',skill:0.04,def:0.25,
    intro:'어서 와! 조각이 갖고 싶으면 나부터 파산시키고 가!',
    win:'팔렸습니다~!',think:'이 패, 얼마에 팔까?',clear:'으아, 졌다! 조각은 서비스로 줄게!',fail:'흥정 결렬! 다음에 또 와!'},
-  {name:'진',img:'assets/chars/jin.webp',role:'흥정꾼',hair:'short',hairC:'#263238',eye:'#ffb300',outfit:'#37474f',accent:'#37e6ff',bg:['#12303a','#061418'],pat:'dot',acc:'glasses',mouth:'smirk',skill:0.05,def:0.7,
+  {name:'진',img:'jin',role:'흥정꾼',hair:'short',hairC:'#263238',eye:'#ffb300',outfit:'#37474f',accent:'#37e6ff',bg:['#12303a','#061418'],pat:'dot',acc:'glasses',mouth:'smirk',skill:0.05,def:0.7,
    intro:'조각 값은 대국으로 정하지. 손해 보는 장사는 안 해.',
    win:'계산대로야.',think:'흠, 수지가 안 맞아…',clear:'…좋은 거래였어. 조각은 네 몫이야.',fail:'아직 내 계산이 위야.'}]},
 {title:'달빛 항구',ep:'등대 아래의 약속',decor:'harbor',
@@ -2538,10 +2582,10 @@ var STAGES=[
  clear:'출항 전에 네 번째 조각을 받았어요! 선장님이 뱃고동을 울려줬어요. 다음은 네온 신사예요!',
  fail:'배가… 아직 안 떠났어요! 다시 도전해서 조각을 받아요!',
  chars:[
-  {name:'루나',img:'assets/chars/luna.webp',role:'등대지기',hair:'long',hairC:'#cfd8dc',eye:'#29b6f6',outfit:'#1c3d5a',accent:'#ffe082',bg:['#0a2e4d','#04101f'],pat:'star',acc:'moonpin',mouth:'smile',skill:0.03,def:0.75,
+  {name:'루나',img:'luna',role:'등대지기',hair:'long',hairC:'#cfd8dc',eye:'#29b6f6',outfit:'#1c3d5a',accent:'#ffe082',bg:['#0a2e4d','#04101f'],pat:'star',acc:'moonpin',mouth:'smile',skill:0.03,def:0.75,
    intro:'등대 불빛 아래에선 거짓 패가 통하지 않아요.',
    win:'달빛이 비춰줬어요.',think:'…파도 소리가 들려요.',clear:'빛이 당신 편이었네요. 조각을 드릴게요.',fail:'안개가 걷히면 다시 오세요.'},
-  {name:'카이',img:'assets/chars/kai.webp',role:'선장',hair:'pony',hairC:'#1565c0',eye:'#0d47a1',outfit:'#e3f2fd',accent:'#ff7043',bg:['#0d3a5c','#061a2e'],pat:'wave',acc:'cap',mouth:'open',skill:0.06,def:0.2,
+  {name:'카이',img:'kai',role:'선장',hair:'pony',hairC:'#1565c0',eye:'#0d47a1',outfit:'#e3f2fd',accent:'#ff7043',bg:['#0d3a5c','#061a2e'],pat:'wave',acc:'cap',mouth:'open',skill:0.06,def:0.2,
    intro:'조각은 배에 실렸어! 가져가려면 날 파산시켜 봐!',
    win:'순풍이다!',think:'바람이 바뀌겠군…',clear:'하하, 졌다! 조각은 네 항해에 맡기지!',fail:'아직 내 배가 더 빨라!'}]},
 {title:'네온 신사',ep:'방울 소리와 붉은 도리이',decor:'shrine',
@@ -2551,10 +2595,10 @@ var STAGES=[
  clear:'봉인이 풀렸어요! 다섯 번째 조각 획득. 다음은 전뇌 아케이드예요, 플레이어!',
  fail:'방울 소리가 아직 멀게 들려요… 마음을 가다듬고 재도전해요!',
  chars:[
-  {name:'아야메',img:'assets/chars/ayame.webp',role:'무녀장',hair:'hime',hairC:'#311b4d',eye:'#7c4dff',outfit:'#f8f0ff',accent:'#ff3355',bg:['#2a0a44','#12031f'],pat:'petal',acc:'ribbon',mouth:'flat',skill:0.07,def:0.85,
+  {name:'아야메',img:'ayame',role:'무녀장',hair:'hime',hairC:'#311b4d',eye:'#7c4dff',outfit:'#f8f0ff',accent:'#ff3355',bg:['#2a0a44','#12031f'],pat:'petal',acc:'ribbon',mouth:'flat',skill:0.07,def:0.85,
    intro:'봉인을 풀 자격이 있는지, 대국으로 증명하세요.',
    win:'신령님의 뜻입니다.',think:'…고요하네요.',clear:'자격이 있군요. 봉인을 풀어드리죠.',fail:'아직 때가 아닙니다.'},
-  {name:'스즈',img:'assets/chars/suzu.webp',role:'방울 수집가',hair:'twin',hairC:'#b388ff',eye:'#651fff',outfit:'#ede7f6',accent:'#ffd166',bg:['#311b5e','#150826'],pat:'dot',acc:'bell',mouth:'smile',skill:0.02,def:0.45,
+  {name:'스즈',img:'suzu',role:'방울 수집가',hair:'twin',hairC:'#b388ff',eye:'#651fff',outfit:'#ede7f6',accent:'#ffd166',bg:['#311b5e','#150826'],pat:'dot',acc:'bell',mouth:'smile',skill:0.02,def:0.45,
    intro:'내 방울 소리, 들려? 조각은 이기면 줄게!',
    win:'딸랑~ 이겼다!',think:'딸랑딸랑…',clear:'졌어… 방울 하나 덤으로 줄게!',fail:'방울 소리, 아직 내 거야!'}]},
 {title:'전뇌 아케이드',ep:'픽셀 속의 챔피언',decor:'arcade',
@@ -2564,10 +2608,10 @@ var STAGES=[
  clear:'신기록 달성! 여섯 번째 조각을 손에 넣었어요. 다음은 홍련 온천이에요!',
  fail:'게임 오버… 하지만 코인은 무제한이에요. 다시 도전해요!',
  chars:[
-  {name:'픽셀',img:'assets/chars/pixel.webp',role:'프로게이머',hair:'short',hairC:'#00e5ff',eye:'#00b8d9',outfit:'#12122e',accent:'#ccff00',bg:['#160a40','#07031a'],pat:'pixel',acc:'headphone',mouth:'smirk',skill:0.08,def:0.55,
+  {name:'픽셀',img:'pixel',role:'프로게이머',hair:'short',hairC:'#00e5ff',eye:'#00b8d9',outfit:'#12122e',accent:'#ccff00',bg:['#160a40','#07031a'],pat:'pixel',acc:'headphone',mouth:'smirk',skill:0.08,def:0.55,
    intro:'내 프레임 단위 패 읽기를 따라올 수 있어?',
    win:'GG. 내 승리야.',think:'입력 대기 중…',clear:'…인정. 트로피는 네 거야.',fail:'아직 연습이 필요해 보여.'},
-  {name:'유나',img:'assets/chars/yuna.webp',role:'리듬게임 챔피언',hair:'pony',hairC:'#ff2ee6',eye:'#aa00ff',outfit:'#2a0a3d',accent:'#00e5ff',bg:['#2e0a44','#12031f'],pat:'note',acc:'headphone',mouth:'open',skill:0.06,def:0.35,
+  {name:'유나',img:'yuna',role:'리듬게임 챔피언',hair:'pony',hairC:'#ff2ee6',eye:'#aa00ff',outfit:'#2a0a3d',accent:'#00e5ff',bg:['#2e0a44','#12031f'],pat:'note',acc:'headphone',mouth:'open',skill:0.06,def:0.35,
    intro:'리듬에 맞춰 버려 봐! 박자를 놓치면 끝이야!',
    win:'풀 콤보!',think:'♪ 박자가 보여…',clear:'졌어! 내 리듬을 읽었구나!',fail:'박자 이탈! 다시 해 봐!'}]},
 {title:'홍련 온천',ep:'김 너머의 승부',decor:'onsen',
@@ -2577,10 +2621,10 @@ var STAGES=[
  clear:'일곱 번째 조각을 건졌어요! 온천욕은 덤이에요. 다음은 장미 정원이에요!',
  fail:'김에 가려 패가 안 보였죠…? 다시 도전해요, 플레이어!',
  chars:[
-  {name:'아카네',img:'assets/chars/akane.webp',role:'온천 주인',hair:'bun',hairC:'#8e2a1e',eye:'#d84315',outfit:'#6d1b2e',accent:'#ffb74d',bg:['#380d1c','#1a050c'],pat:'petal',acc:'flower',mouth:'smile',skill:0.07,def:0.4,
+  {name:'아카네',img:'akane',role:'온천 주인',hair:'bun',hairC:'#8e2a1e',eye:'#d84315',outfit:'#6d1b2e',accent:'#ffb74d',bg:['#380d1c','#1a050c'],pat:'petal',acc:'flower',mouth:'smile',skill:0.07,def:0.4,
    intro:'온천처럼 뜨거운 승부를 보여줄게요.',
    win:'뜨겁게 이겼어요.',think:'후후, 김이 좋네요.',clear:'어머, 졌네요. 조각은 건져 드릴게요.',fail:'아직 몸이 덜 풀렸나 봐요.'},
-  {name:'호타루',img:'assets/chars/hotaru.webp',role:'반딧불 안내인',hair:'bob',hairC:'#3e2723',eye:'#ffb300',outfit:'#263238',accent:'#ffee58',bg:['#1c2e1a','#0a1408'],pat:'dot',acc:'lanternpin',mouth:'smile',skill:0.05,def:0.6,
+  {name:'호타루',img:'hotaru',role:'반딧불 안내인',hair:'bob',hairC:'#3e2723',eye:'#ffb300',outfit:'#263238',accent:'#ffee58',bg:['#1c2e1a','#0a1408'],pat:'dot',acc:'lanternpin',mouth:'smile',skill:0.05,def:0.6,
    intro:'반딧불이 길을 비춰줄 거예요. 물론 제 패는 안 비춰요.',
    win:'빛이 모였어요.',think:'반짝… 반짝…',clear:'빛이 당신에게 모였네요. 조각을 드려요.',fail:'빛을 따라 다시 오세요.'}]},
 {title:'장미 정원',ep:'가시와 향기의 왈츠',decor:'rose',
@@ -2590,10 +2634,10 @@ var STAGES=[
  clear:'여덟 번째 조각 획득! 장미 한 송이도 받았어요. 다음은 별빛 천문대예요!',
  fail:'가시에 찔렸네요… 다시 도전하면 꽃이 열릴 거예요!',
  chars:[
-  {name:'로제',img:'assets/chars/rose.webp',role:'장미 정원사',hair:'long',hairC:'#a4133c',eye:'#c2185b',outfit:'#4a0e26',accent:'#ff8fb3',bg:['#380a26','#1a0512'],pat:'petal',acc:'flower',mouth:'smile',skill:0.08,def:0.65,
+  {name:'로제',img:'rose',role:'장미 정원사',hair:'long',hairC:'#a4133c',eye:'#c2185b',outfit:'#4a0e26',accent:'#ff8fb3',bg:['#380a26','#1a0512'],pat:'petal',acc:'flower',mouth:'smile',skill:0.08,def:0.65,
    intro:'가장 붉은 장미 아래 조각이 있어요. 가시를 조심하세요.',
    win:'꽃이 피었네요.',think:'향기가 짙어지네요…',clear:'꽃이 당신을 선택했어요. 조각을 드릴게요.',fail:'아직 꽃이 열리지 않았어요.'},
-  {name:'비올라',img:'assets/chars/viola.webp',role:'바이올리니스트',hair:'hime',hairC:'#4a2c14',eye:'#6d4c41',outfit:'#26324d',accent:'#ffd166',bg:['#1c2440','#0a0e1f'],pat:'note',acc:'ribbon',mouth:'flat',skill:0.09,def:0.7,
+  {name:'비올라',img:'viola',role:'바이올리니스트',hair:'hime',hairC:'#4a2c14',eye:'#6d4c41',outfit:'#26324d',accent:'#ffd166',bg:['#1c2440','#0a0e1f'],pat:'note',acc:'ribbon',mouth:'flat',skill:0.09,def:0.7,
    intro:'제 패는 악보와 같아요. 읽을 수 있겠어요?',
    win:'피날레입니다.',think:'…다음 악장이 보여요.',clear:'앙코르를 부르고 싶네요. 조각은 당신 거예요.',fail:'연주가 아직 끝나지 않았어요.'}]},
 {title:'별빛 천문대',ep:'별이 가리키는 패',decor:'observatory',
@@ -2603,10 +2647,10 @@ var STAGES=[
  clear:'아홉 번째 조각 획득! 별자리 하나에 플레이어 이름이 붙었어요. 다음은 심해 카지노예요!',
  fail:'별이 아직 안 보이나 봐요… 다시 도전해요!',
  chars:[
-  {name:'스텔라',img:'assets/chars/stella.webp',role:'천문학자',hair:'long',hairC:'#5e35b1',eye:'#7c4dff',outfit:'#141b3d',accent:'#ffd166',bg:['#0a1838','#03081c'],pat:'star',acc:'starpin',mouth:'flat',skill:0.10,def:0.8,
+  {name:'스텔라',img:'stella',role:'천문학자',hair:'long',hairC:'#5e35b1',eye:'#7c4dff',outfit:'#141b3d',accent:'#ffd166',bg:['#0a1838','#03081c'],pat:'star',acc:'starpin',mouth:'flat',skill:0.10,def:0.8,
    intro:'당신의 승리 확률은… 대국으로 확인하죠.',
    win:'계산대로예요.',think:'궤도를 계산 중…',clear:'확률을 뒤집었네요. 조각을 드릴게요.',fail:'별의 배치가 아직 아니에요.'},
-  {name:'호시',img:'assets/chars/hoshi.webp',role:'점성술사',hair:'twin',hairC:'#283593',eye:'#40c4ff',outfit:'#1a237e',accent:'#cfd8ff',bg:['#101c52','#050a26'],pat:'star',acc:'moonpin',mouth:'smile',skill:0.07,def:0.5,
+  {name:'호시',img:'hoshi',role:'점성술사',hair:'twin',hairC:'#283593',eye:'#40c4ff',outfit:'#1a237e',accent:'#cfd8ff',bg:['#101c52','#050a26'],pat:'star',acc:'moonpin',mouth:'smile',skill:0.07,def:0.5,
    intro:'오늘 당신의 운세는… 직접 확인해 봐요!',
    win:'별이 말해줬어요!',think:'운세가 흔들려요…',clear:'운세가 바뀌었어요! 조각은 당신 거예요.',fail:'내일 다시 점쳐줄게요!'}]},
 {title:'심해 카지노',ep:'수심 300미터의 베팅',decor:'deepsea',
@@ -2616,10 +2660,10 @@ var STAGES=[
  clear:'절반 달성! 열 번째 조각을 찾았어요. 다음은 황금 사막이에요!',
  fail:'칩이 다 떨어졌네요… 다시 도전해서 조각을 찾아요!',
  chars:[
-  {name:'마린',img:'assets/chars/marin.webp',role:'심해 카지노 딜러',hair:'pony',hairC:'#00695c',eye:'#00bfa5',outfit:'#04222b',accent:'#ffd166',bg:['#05303a','#02141a'],pat:'wave',acc:'ribbon',mouth:'smirk',skill:0.11,def:0.9,
+  {name:'마린',img:'marin',role:'심해 카지노 딜러',hair:'pony',hairC:'#00695c',eye:'#00bfa5',outfit:'#04222b',accent:'#ffd166',bg:['#05303a','#02141a'],pat:'wave',acc:'ribbon',mouth:'smirk',skill:0.11,def:0.9,
    intro:'베팅은 소지금 전부. 각오됐어요?',
    win:'하우스 승리입니다.',think:'칩 소리가 좋네요…',clear:'…하우스가 졌네요. 조각을 드리죠.',fail:'칩을 더 가져오세요.'},
-  {name:'펄',img:'assets/chars/pearl.webp',role:'심해 가수',hair:'long',hairC:'#b2ebf2',eye:'#00acc1',outfit:'#e0f7fa',accent:'#ff8fb3',bg:['#06404d','#02181f'],pat:'wave',acc:'shellpin',mouth:'open',skill:0.08,def:0.45,
+  {name:'펄',img:'pearl',role:'심해 가수',hair:'long',hairC:'#b2ebf2',eye:'#00acc1',outfit:'#e0f7fa',accent:'#ff8fb3',bg:['#06404d','#02181f'],pat:'wave',acc:'shellpin',mouth:'open',skill:0.08,def:0.45,
    intro:'제 노래에 취하면 패를 놓칠 거예요♪',
    win:'노래처럼 이겼어요♪',think:'라라라…♪',clear:'앵콜이에요! 조각은 당신 거예요♪',fail:'다음 곡에서 만나요♪'}]},
 {title:'황금 사막',ep:'신기루 너머의 오아시스',decor:'desert',
@@ -2629,10 +2673,10 @@ var STAGES=[
  clear:'열한 번째 조각 획득! 오아시스 물이 달아요. 다음은 시계탑 광장이에요!',
  fail:'신기루였네요… 다시 도전해서 진짜 오아시스를 찾아요!',
  chars:[
-  {name:'사하라',img:'assets/chars/sahara.webp',role:'사막 탐험가',hair:'pony',hairC:'#8d5a1d',eye:'#e65100',outfit:'#d7a860',accent:'#ff7043',bg:['#3a2408','#1c1004'],pat:'dot',acc:'cap',mouth:'smile',skill:0.10,def:0.8,
+  {name:'사하라',img:'sahara',role:'사막 탐험가',hair:'pony',hairC:'#8d5a1d',eye:'#e65100',outfit:'#d7a860',accent:'#ff7043',bg:['#3a2408','#1c1004'],pat:'dot',acc:'cap',mouth:'smile',skill:0.10,def:0.8,
    intro:'오아시스까지 온 것만으로 대단해요. 승부는 지금부터예요.',
    win:'모래바람이 불었네요.',think:'…방향을 읽는 중이에요.',clear:'길을 찾았네요. 조각은 당신 거예요.',fail:'나침반을 다시 확인하세요.'},
-  {name:'카림',img:'assets/chars/karim.webp',role:'카라반 상인',hair:'short',hairC:'#212121',eye:'#ffb300',outfit:'#5d4037',accent:'#ffe082',bg:['#2e1c08','#140c03'],pat:'star',acc:'glasses',mouth:'smirk',skill:0.09,def:0.6,
+  {name:'카림',img:'karim',role:'카라반 상인',hair:'short',hairC:'#212121',eye:'#ffb300',outfit:'#5d4037',accent:'#ffe082',bg:['#2e1c08','#140c03'],pat:'star',acc:'glasses',mouth:'smirk',skill:0.09,def:0.6,
    intro:'조각 값은 부르는 게 값이지. 대국으로 흥정하자고.',
    win:'좋은 거래였어.',think:'흠, 환율이…',clear:'손해지만 약속은 약속이야. 가져가.',fail:'아직 내 장사가 위야.'}]},
 {title:'시계탑 광장',ep:'멈춘 시간의 종소리',decor:'clock',
@@ -2642,10 +2686,10 @@ var STAGES=[
  clear:'종소리와 함께 열두 번째 조각 획득! 다음은 설원 성채예요!',
  fail:'시간이 멈춘 것 같아요… 다시 도전해요, 플레이어!',
  chars:[
-  {name:'토키',img:'assets/chars/toki.webp',role:'시계공',hair:'bob',hairC:'#5d4037',eye:'#8d6e63',outfit:'#37474f',accent:'#ffc46b',bg:['#241c44','#0e0a1f'],pat:'gear',acc:'glasses',mouth:'flat',skill:0.12,def:0.85,
+  {name:'토키',img:'toki',role:'시계공',hair:'bob',hairC:'#5d4037',eye:'#8d6e63',outfit:'#37474f',accent:'#ffc46b',bg:['#241c44','#0e0a1f'],pat:'gear',acc:'glasses',mouth:'flat',skill:0.12,def:0.85,
    intro:'당신의 버림패 리듬, 이미 읽었어요.',
    win:'정각입니다.',think:'째깍… 째깍…',clear:'제 시계가 틀렸네요. 조각을 드릴게요.',fail:'시간을 더 들여 오세요.'},
-  {name:'미라이',img:'assets/chars/mirai.webp',role:'시간 여행자',hair:'twin',hairC:'#8e9eef',eye:'#5c6bc0',outfit:'#283593',accent:'#ff8fb3',bg:['#1c2452','#0a0e26'],pat:'star',acc:'starpin',mouth:'open',skill:0.09,def:0.5,
+  {name:'미라이',img:'mirai',role:'시간 여행자',hair:'twin',hairC:'#8e9eef',eye:'#5c6bc0',outfit:'#283593',accent:'#ff8fb3',bg:['#1c2452','#0a0e26'],pat:'star',acc:'starpin',mouth:'open',skill:0.09,def:0.5,
    intro:'미래에서 왔어요! …결과는 말 안 할게요.',
    win:'미래가 맞았어요!',think:'어느 시간선이지…?',clear:'미래가 바뀌었어요! 조각은 당신 거예요!',fail:'다른 시간선에서 만나요!'}]},
 {title:'설원 성채',ep:'얼음벽 너머의 기사',decor:'snow',
@@ -2655,10 +2699,10 @@ var STAGES=[
  clear:'얼음이 녹고 열세 번째 조각이 나왔어요! 다음은 화산 용암 동굴이에요!',
  fail:'얼음벽이 아직 두꺼워요… 다시 도전해요!',
  chars:[
-  {name:'유키',img:'assets/chars/yuki.webp',role:'설원 기사',hair:'long',hairC:'#eceff1',eye:'#4fc3f7',outfit:'#31597e',accent:'#e1f5fe',bg:['#1e3a5f','#0a1830'],pat:'snow',acc:'ribbon',mouth:'flat',skill:0.12,def:0.7,
+  {name:'유키',img:'yuki',role:'설원 기사',hair:'long',hairC:'#eceff1',eye:'#4fc3f7',outfit:'#31597e',accent:'#e1f5fe',bg:['#1e3a5f','#0a1830'],pat:'snow',acc:'ribbon',mouth:'flat',skill:0.12,def:0.7,
    intro:'기사로서 정정당당히 겨루겠습니다.',
    win:'승리는 제 검에.',think:'…호흡을 가다듬는 중.',clear:'훌륭한 승부였습니다. 조각을 맡기겠습니다.',fail:'수련을 쌓고 다시 오십시오.'},
-  {name:'세츠나',img:'assets/chars/setsuna.webp',role:'얼음 마법사',hair:'hime',hairC:'#81d4fa',eye:'#0288d1',outfit:'#e1f5fe',accent:'#81d4fa',bg:['#16365c','#081426'],pat:'snow',acc:'starpin',mouth:'smirk',skill:0.13,def:0.95,
+  {name:'세츠나',img:'setsuna',role:'얼음 마법사',hair:'hime',hairC:'#81d4fa',eye:'#0288d1',outfit:'#e1f5fe',accent:'#81d4fa',bg:['#16365c','#081426'],pat:'snow',acc:'starpin',mouth:'smirk',skill:0.13,def:0.95,
    intro:'당신의 대기패, 얼음처럼 투명하게 보여요.',
    win:'얼어붙으셨네요.',think:'후후, 차갑네요…',clear:'얼음이 녹았어요… 조각은 당신 거예요.',fail:'아직 얼음벽을 넘지 못했네요.'}]},
 {title:'화산 용암 동굴',ep:'불꽃 대장간의 시련',decor:'volcano',
@@ -2668,10 +2712,10 @@ var STAGES=[
  clear:'열네 번째 조각을 꺼냈어요! 다음은 하늘섬 정거장이에요!',
  fail:'불꽃에 데였네요… 다시 도전해요, 플레이어!',
  chars:[
-  {name:'카엔',img:'assets/chars/kaen.webp',role:'용암 대장장이',hair:'pony',hairC:'#bf360c',eye:'#ff5722',outfit:'#3e2723',accent:'#ff9100',bg:['#330a04','#160302'],pat:'dot',acc:'headband',mouth:'open',skill:0.13,def:0.35,
+  {name:'카엔',img:'kaen',role:'용암 대장장이',hair:'pony',hairC:'#bf360c',eye:'#ff5722',outfit:'#3e2723',accent:'#ff9100',bg:['#330a04','#160302'],pat:'dot',acc:'headband',mouth:'open',skill:0.13,def:0.35,
    intro:'내 패는 쇠처럼 뜨겁게 달궈져 있어!',
    win:'완성이다!',think:'불 조절 중…',clear:'졌다! 조각은 식혀서 줄게!',fail:'아직 덜 달궈졌어!'},
-  {name:'히바나',img:'assets/chars/hibana.webp',role:'불꽃 무희',hair:'twin',hairC:'#ff7043',eye:'#e64a19',outfit:'#6d1b1b',accent:'#ffd54f',bg:['#401008','#1c0502'],pat:'star',acc:'flower',mouth:'smile',skill:0.11,def:0.55,
+  {name:'히바나',img:'hibana',role:'불꽃 무희',hair:'twin',hairC:'#ff7043',eye:'#e64a19',outfit:'#6d1b1b',accent:'#ffd54f',bg:['#401008','#1c0502'],pat:'star',acc:'flower',mouth:'smile',skill:0.11,def:0.55,
    intro:'불꽃 춤에 맞춰 버려 봐요♪',
    win:'불꽃이 피었어요!',think:'반짝… 타올라요…',clear:'춤이 끝났네요. 조각은 당신 거예요.',fail:'불꽃은 아직 제 거예요!'}]},
 {title:'하늘섬 정거장',ep:'구름 위의 출발 신호',decor:'skyisland',
@@ -2681,10 +2725,10 @@ var STAGES=[
  clear:'열다섯 번째 조각 획득! 비행선이 경적을 울렸어요. 다음은 네온 시티예요!',
  fail:'비행선이 아직 안 떠났어요. 다시 도전해요!',
  chars:[
-  {name:'소라',img:'assets/chars/sora.webp',role:'비행사',hair:'short',hairC:'#4fc3f7',eye:'#0288d1',outfit:'#e3f2fd',accent:'#ff8fb3',bg:['#16365c','#0a1e3d'],pat:'wave',acc:'cap',mouth:'open',skill:0.13,def:0.4,
+  {name:'소라',img:'sora',role:'비행사',hair:'short',hairC:'#4fc3f7',eye:'#0288d1',outfit:'#e3f2fd',accent:'#ff8fb3',bg:['#16365c','#0a1e3d'],pat:'wave',acc:'cap',mouth:'open',skill:0.13,def:0.4,
    intro:'하늘에선 빠른 패가 이겨!',
    win:'이륙 성공!',think:'바람이 좋아…',clear:'졌어! 조각은 네 비행에 맡길게!',fail:'아직 활주로에 있어!'},
-  {name:'쿠모',img:'assets/chars/kumo.webp',role:'구름 우체부',hair:'bob',hairC:'#f5f5f5',eye:'#90a4ae',outfit:'#eceff1',accent:'#7df3ff',bg:['#24466e','#0e2038'],pat:'dot',acc:'ribbon',mouth:'smile',skill:0.11,def:0.85,
+  {name:'쿠모',img:'kumo',role:'구름 우체부',hair:'bob',hairC:'#f5f5f5',eye:'#90a4ae',outfit:'#eceff1',accent:'#7df3ff',bg:['#24466e','#0e2038'],pat:'dot',acc:'ribbon',mouth:'smile',skill:0.11,def:0.85,
    intro:'조각 배달은… 이기면 해드릴게요. 천천히요.',
    win:'배달 완료예요.',think:'구름이 흘러가네요…',clear:'배달해드릴게요. 조각, 여기 있어요.',fail:'다음 배달 때 만나요.'}]},
 {title:'네온 시티 루프탑',ep:'밤하늘 아래의 해킹',decor:'city',
@@ -2694,10 +2738,10 @@ var STAGES=[
  clear:'암호 해제! 열여섯 번째 조각 획득. 다음은 고서 도서관이에요!',
  fail:'접속 실패… 다시 도전해요, 플레이어!',
  chars:[
-  {name:'레이',img:'assets/chars/rei.webp',role:'해커',hair:'bob',hairC:'#12122e',eye:'#00e5ff',outfit:'#0a0a26',accent:'#ccff00',bg:['#101033','#05051a'],pat:'pixel',acc:'headphone',mouth:'smirk',skill:0.15,def:0.95,
+  {name:'레이',img:'rei',role:'해커',hair:'bob',hairC:'#12122e',eye:'#00e5ff',outfit:'#0a0a26',accent:'#ccff00',bg:['#101033','#05051a'],pat:'pixel',acc:'headphone',mouth:'smirk',skill:0.15,def:0.95,
    intro:'당신 버림패 패턴, 이미 분석 끝났어.',
    win:'해킹 성공.',think:'로그 분석 중…',clear:'…방화벽이 뚫렸네. 키는 네 거야.',fail:'보안이 아직 단단해.'},
-  {name:'노아',img:'assets/chars/noa.webp',role:'야경 사진가',hair:'pony',hairC:'#37474f',eye:'#ff2e88',outfit:'#263238',accent:'#00e5ff',bg:['#16163d','#07071c'],pat:'star',acc:'cap',mouth:'smile',skill:0.12,def:0.6,
+  {name:'노아',img:'noa',role:'야경 사진가',hair:'pony',hairC:'#37474f',eye:'#ff2e88',outfit:'#263238',accent:'#00e5ff',bg:['#16163d','#07071c'],pat:'star',acc:'cap',mouth:'smile',skill:0.12,def:0.6,
    intro:'최고의 순간을 찍어줄게. 물론 내 승리의 순간을.',
    win:'셔터 찬스!',think:'구도가 보여…',clear:'좋은 사진이 찍혔어. 조각은 네 거야.',fail:'아직 결정적 순간이 아니야.'}]},
 {title:'고서 도서관',ep:'천 년의 기록과 패',decor:'library',
@@ -2707,10 +2751,10 @@ var STAGES=[
  clear:'열일곱 번째 조각 획득! 기록에 플레이어 이름이 남았어요. 다음은 축제 야그라예요!',
  fail:'열람 자격 심사 탈락… 다시 도전해요!',
  chars:[
-  {name:'시오리',img:'assets/chars/shiori.webp',role:'고서 도서관 사서',hair:'hime',hairC:'#3e2723',eye:'#8bc34a',outfit:'#2e4020',accent:'#ffc46b',bg:['#2a1e08','#140e04'],pat:'leaf',acc:'glasses',mouth:'flat',skill:0.15,def:0.9,
+  {name:'시오리',img:'shiori',role:'고서 도서관 사서',hair:'hime',hairC:'#3e2723',eye:'#8bc34a',outfit:'#2e4020',accent:'#ffc46b',bg:['#2a1e08','#140e04'],pat:'leaf',acc:'glasses',mouth:'flat',skill:0.15,def:0.9,
    intro:'역대 기록에 없는 패를 보여주세요.',
    win:'기록대로입니다.',think:'…페이지를 넘기는 중.',clear:'새 기록이네요. 조각을 드릴게요.',fail:'기록을 더 읽고 오세요.'},
-  {name:'아오이',img:'assets/chars/aoi.webp',role:'기록자',hair:'long',hairC:'#1565c0',eye:'#42a5f5',outfit:'#102a4d',accent:'#ff8fb3',bg:['#12263f','#071426'],pat:'dot',acc:'ribbon',mouth:'smile',skill:0.13,def:0.65,
+  {name:'아오이',img:'aoi',role:'기록자',hair:'long',hairC:'#1565c0',eye:'#42a5f5',outfit:'#102a4d',accent:'#ff8fb3',bg:['#12263f','#071426'],pat:'dot',acc:'ribbon',mouth:'smile',skill:0.13,def:0.65,
    intro:'오늘 대국도 기록할게요. 승패까지 전부요.',
    win:'기록 완료예요.',think:'메모 중이에요…',clear:'멋진 기록이 됐어요. 조각은 당신 거예요.',fail:'다음 페이지에서 만나요.'}]},
 {title:'축제 야그라',ep:'북소리와 불꽃의 밤',decor:'festival',
@@ -2720,10 +2764,10 @@ var STAGES=[
  clear:'불꽃과 함께 열여덟 번째 조각 획득! 다음은 월궁이에요, 플레이어!',
  fail:'축제는 아직 끝나지 않았어요. 다시 도전해요!',
  chars:[
-  {name:'마츠리',img:'assets/chars/matsuri.webp',role:'축제 진행자',hair:'twin',hairC:'#d32f2f',eye:'#c62828',outfit:'#8e1414',accent:'#ffd54f',bg:['#380d1c','#1c060e'],pat:'dot',acc:'headband',mouth:'open',skill:0.14,def:0.5,
+  {name:'마츠리',img:'matsuri',role:'축제 진행자',hair:'twin',hairC:'#d32f2f',eye:'#c62828',outfit:'#8e1414',accent:'#ffd54f',bg:['#380d1c','#1c060e'],pat:'dot',acc:'headband',mouth:'open',skill:0.14,def:0.5,
    intro:'축제의 하이라이트는 우리 대국이야!',
    win:'축제 대성공!',think:'북소리가 들려…',clear:'졌어! 등불 속 조각, 가져가!',fail:'축제는 계속돼! 다시 와!'},
-  {name:'하나비',img:'assets/chars/hanabi.webp',role:'불꽃 장인',hair:'pony',hairC:'#263238',eye:'#ff9100',outfit:'#1c2440',accent:'#ff5252',bg:['#141c33','#070b1a'],pat:'star',acc:'flower',mouth:'smile',skill:0.15,def:0.45,
+  {name:'하나비',img:'hanabi',role:'불꽃 장인',hair:'pony',hairC:'#263238',eye:'#ff9100',outfit:'#1c2440',accent:'#ff5252',bg:['#141c33','#070b1a'],pat:'star',acc:'flower',mouth:'smile',skill:0.15,def:0.45,
    intro:'마지막 불꽃처럼 큰 패를 보여줄게요.',
    win:'팡! 터졌어요!',think:'도화선이 타들어가요…',clear:'멋진 불꽃이었어요. 조각은 당신 거예요.',fail:'다음 불꽃을 기대하세요.'}]},
 {title:'월궁',ep:'달토끼와 공주의 시험',decor:'moonpalace',
@@ -2733,10 +2777,10 @@ var STAGES=[
  clear:'열아홉 번째 조각 획득! 이제 마지막, 벚꽃 패전선 최종전이에요!',
  fail:'달이 아직 멀어요… 다시 도전해요, 플레이어!',
  chars:[
-  {name:'카구야',img:'assets/chars/kaguya.webp',role:'달의 공주',hair:'hime',hairC:'#eceff1',eye:'#b39dff',outfit:'#ede7f6',accent:'#f5e6b8',bg:['#1c184d','#0c0a2e'],pat:'star',acc:'crown',mouth:'flat',skill:0.17,def:1.0,
+  {name:'카구야',img:'kaguya',role:'달의 공주',hair:'hime',hairC:'#eceff1',eye:'#b39dff',outfit:'#ede7f6',accent:'#f5e6b8',bg:['#1c184d','#0c0a2e'],pat:'star',acc:'crown',mouth:'flat',skill:0.17,def:1.0,
    intro:'달에서 당신의 여정을 지켜봤어요. 마지막 시험을 치르죠.',
    win:'달빛이 승부를 갈랐네요.',think:'…고요한 달밤이네요.',clear:'훌륭해요. 조각과 함께 축복을 드릴게요.',fail:'달은 아직 당신을 기다려요.'},
-  {name:'모치',img:'assets/chars/mochi.webp',role:'떡 토끼',hair:'twin',hairC:'#f8bbd0',eye:'#ec407a',outfit:'#fff0f5',accent:'#b39dff',bg:['#2a1c52','#120a2e'],pat:'dot',acc:'bunnyears',mouth:'open',skill:0.13,def:0.6,
+  {name:'모치',img:'mochi',role:'떡 토끼',hair:'twin',hairC:'#f8bbd0',eye:'#ec407a',outfit:'#fff0f5',accent:'#b39dff',bg:['#2a1c52','#120a2e'],pat:'dot',acc:'bunnyears',mouth:'open',skill:0.13,def:0.6,
    intro:'떡처럼 쫀득한 승부, 보여줄게요!',
    win:'쿵덕쿵덕 이겼어요!',think:'쿵덕… 쿵덕…',clear:'졌어요! 떡이랑 조각 둘 다 드릴게요!',fail:'떡이 아직 덜 됐어요!'}]},
 {title:'벚꽃 패전선 최종전',ep:'봄의 패, 마지막 조각',decor:'final',
@@ -2746,10 +2790,10 @@ var STAGES=[
  clear:'봄의 패가 완성됐어요!! 벚꽃 패전선에 봄이 돌아왔어요, 플레이어! 정말 고마워요♪',
  fail:'그림자가 아직 짙어요… 하지만 봄은 포기하지 않아요. 다시 도전해요!',
  chars:[
-  {name:'사쿠라',img:'assets/chars/sakura.webp',role:'패전선의 수호자',hair:'long',hairC:'#ff8fb3',eye:'#d81b60',outfit:'#5e0a2e',accent:'#ffd166',bg:['#32083e','#16031c'],pat:'petal',acc:'flower',mouth:'flat',skill:0.18,def:1.0,
+  {name:'사쿠라',img:'sakura',role:'패전선의 수호자',hair:'long',hairC:'#ff8fb3',eye:'#d81b60',outfit:'#5e0a2e',accent:'#ffd166',bg:['#32083e','#16031c'],pat:'petal',acc:'flower',mouth:'flat',skill:0.18,def:1.0,
    intro:'봄의 패를 완성할 자격, 여기서 증명하세요.',
    win:'벚꽃이 흩날리네요.',think:'…꽃잎이 떨어져요.',clear:'봄이 돌아왔어요. 마지막 조각을 드릴게요.',fail:'아직 봄은 멀었어요.'},
-  {name:'카게아카리',img:'assets/chars/kageakari.webp',role:'아카리의 그림자',hair:'twin',hairC:'#2a0a33',eye:'#ff1744',outfit:'#16031c',accent:'#d500f9',bg:['#1c0526','#0a0112'],pat:'star',acc:'ribbon',mouth:'smirk',skill:0.16,def:0.85,
+  {name:'카게아카리',img:'kageakari',role:'아카리의 그림자',hair:'twin',hairC:'#2a0a33',eye:'#ff1744',outfit:'#16031c',accent:'#d500f9',bg:['#1c0526','#0a0112'],pat:'star',acc:'ribbon',mouth:'smirk',skill:0.16,def:0.85,
    intro:'후후, 아카리의 안내만 믿고 여기까지 왔어? 그림자는 속일 수 없어.',
    win:'그림자가 이겼어.',think:'후후후…',clear:'…빛이 이겼네. 봄은 네 거야.',fail:'그림자는 아직 여기 있어.'}]}
 ];
@@ -2758,7 +2802,7 @@ function stageData(n){return STAGES[clamp(n,1,20)-1]}
    혹시 이미지가 없는 캐릭터가 생기면 머리모양·색·장식으로 그린 초상화를 쓴다 */
 var portraitCache={};
 function portraitURI(ch){
-  if(ch.img)return ch.img;
+  if(ch.img){var u=imgSrc(ch.img);if(u)return u;}
   if(portraitCache[ch.name])return portraitCache[ch.name];
   var hair=ch.hairC,eye=ch.eye,outfit=ch.outfit,acc=ch.accent;
   var bg1=ch.bg[0],bg2=ch.bg[1];
@@ -3117,12 +3161,12 @@ var storyState=null;
 function openStory(n,onDone){
   var st=stageData(n),z=st.theme;
   var lines=[
-    {name:'아카리',face:'assets/akari.webp',color:'#ff4fa3',text:st.akari},
+    {name:'아카리',face:imgSrc('akari'),color:'#ff4fa3',text:st.akari},
     {name:st.chars[0].name+' · '+st.chars[0].role,face:portraitURI(st.chars[0]),
      color:charColor(st.chars[0]),text:st.chars[0].intro},
     {name:st.chars[1].name+' · '+st.chars[1].role,face:portraitURI(st.chars[1]),
      color:charColor(st.chars[1]),text:st.chars[1].intro},
-    {name:'아카리',face:'assets/akari.webp',color:'#ff4fa3',
+    {name:'아카리',face:imgSrc('akari'),color:'#ff4fa3',
      text:'상대 둘 중 한 명을 파산시키면 '+(n>=MAX_STAGE?'마지막 조각을 되찾고 봄의 패가 완성돼요!':
        n+'번째 조각을 받을 수 있어요!')+' 난이도는 Lv.'+n+' '+difficultyStars(n)+', 준비됐죠, 플레이어?'}
   ];
@@ -3287,12 +3331,12 @@ function renderAll(){
 }
 
 /* ================= 컷인 ================= */
-function showCutin(kind,kanji,sub,ai,ms,imgSrc){
+function showCutin(kind,kanji,sub,ai,ms,imgURL){
   var c=$('cutin');
   c.className='';
   void c.offsetWidth;
   c.className='show '+kind+(ai?' ai':'');
-  $('cutinImg').src=imgSrc||'assets/akari.webp';
+  $('cutinImg').src=imgURL||imgSrc('akari');
   $('cutinKanji').textContent=kanji;
   $('cutinSub').textContent=sub;
   clearTimeout(cutinTimer);
@@ -3687,7 +3731,7 @@ function showFinalResult(){
   ];
   $('resultStory').innerHTML=storyLines.map(function(l){
     return '<div class="resultLine"><img src="'+
-      (l.ch?portraitURI(l.ch):'assets/akari.webp')+'" alt=""><div><b>'+
+      (l.ch?portraitURI(l.ch):imgSrc('akari'))+'" alt=""><div><b>'+
       (l.ch?l.ch.name:'아카리')+'</b><span>'+l.text+'</span></div></div>';
   }).join('');
   $('resultScores').innerHTML='모은 봄의 패 조각 <b>'+progress.clearedUpTo+

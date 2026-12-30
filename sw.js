@@ -1,21 +1,20 @@
 /* 미니마작 service worker — 오프라인 캐시.
    이 파일은 index.html과 같은 폴더(사이트 루트)에 있어야 해요.
    HTML은 네트워크 우선이라 업데이트가 바로 반영되고,
-   이미지·스크립트 같은 자산은 캐시 우선 + 백그라운드 갱신이에요. */
+   이미지·스크립트 같은 자산은 캐시 우선 + 백그라운드 갱신이에요.
+   캐릭터 이미지는 assets/img-*.js 텍스트 파일에 base64로 내장돼 있어
+   index.html·sw.js·assets의 텍스트 파일만으로 GitHub 자동 배포가 돼요. */
 'use strict';
 
-var CACHE_NAME = 'mini-mahjong-v2';
+var CACHE_NAME = 'mini-mahjong-v5';
 var CORE_ASSETS = [
   './',
   './index.html',
   './assets/manifest.webmanifest',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/icon-maskable-512.png',
-  './assets/icon-180.png',
-  './assets/akari.webp',
-  './assets/kurone.webp',
-  './assets/mikoto.webp',
+  './assets/icon.svg',
+  './assets/img-main.js',
+  './assets/img-chars-a.js',
+  './assets/img-chars-b.js',
   './assets/three.min.js'
 ];
 
