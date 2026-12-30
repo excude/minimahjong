@@ -293,6 +293,61 @@
   .stageBtn:disabled{opacity:.32;cursor:default}
   .stageBtn .ck{position:absolute;top:1px;right:5px;font-size:10px;color:#fff}
   @media (max-width:700px){.stageGrid{grid-template-columns:repeat(5,1fr)}}
+  /* ---------- story overlay / chapter list ---------- */
+  #storyOverlay{position:fixed;inset:0;z-index:47;display:none;align-items:center;justify-content:center;
+    background:rgba(4,6,20,.62);padding:14px;
+    padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #storyOverlay.show{display:flex}
+  #storyCard{position:relative;width:min(680px,100%);max-height:94vh;overflow:auto;padding:22px 24px 18px}
+  #storyChapter{font-size:12.5px;font-weight:900;letter-spacing:.34em;color:#7df3ff}
+  #storyTitle{font-family:"Noto Serif KR",serif;font-size:clamp(28px,6vw,40px);font-weight:900;color:#fff;line-height:1.15;margin-top:4px}
+  #storyEp{color:#ffd166;font-weight:900;font-size:15px;margin-top:3px}
+  #storyScene{color:#c9d6ff;font-size:14.5px;line-height:1.65;margin:12px 0 4px}
+  #storyCast{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+  .storyChar{flex:1;min-width:150px;display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px;
+    background:rgba(20,28,66,.72);border-radius:14px;border:1px solid rgba(255,255,255,.25)}
+  .storyChar img{width:56px;height:70px;object-fit:cover;object-position:50% 12%;border-radius:10px;display:block}
+  .storyChar b{font-size:16px;color:#fff;display:block}
+  .storyChar small{font-size:11.5px;color:#a9c6ff;font-weight:700;line-height:1.35;display:block}
+  #storyDialog{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.97);
+    border-radius:16px;padding:12px 14px;min-height:96px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+  #storyDialog img{width:58px;height:72px;object-fit:cover;object-position:50% 12%;border-radius:10px;flex:none}
+  #storySpeaker{font-weight:900;font-size:13px;color:#c2185b}
+  #storyText{color:#23264d;font-size:15.5px;font-weight:700;line-height:1.55;margin-top:2px}
+  #storyDots{display:flex;gap:6px;justify-content:center;margin:12px 0 2px}
+  #storyDots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}
+  #storyDots span.on{background:#ffd166;box-shadow:0 0 10px rgba(255,209,102,.9)}
+  .chapterList{display:flex;flex-direction:column;gap:8px}
+  .chapterBtn{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:9px 12px;
+    background:rgba(20,28,66,.8);border:1px solid rgba(94,234,255,.4);border-radius:14px;color:#eef2ff}
+  .chapterBtn.cleared{border-color:rgba(255,179,212,.8);background:linear-gradient(120deg,rgba(120,20,70,.55),rgba(20,28,66,.85))}
+  .chapterBtn.current{outline:2px solid #ffd166;box-shadow:0 0 16px rgba(255,209,102,.7)}
+  .chapterBtn:disabled{opacity:.42;cursor:default}
+  .chapterBtn .chNum{font-family:"Noto Serif KR",serif;font-size:22px;font-weight:900;color:#ffd166;min-width:38px;text-align:center}
+  .chapterBtn .chFaces{display:flex;flex:none}
+  .chapterBtn .chFaces img{width:40px;height:50px;object-fit:cover;object-position:50% 12%;border-radius:8px;border:2px solid rgba(255,255,255,.55)}
+  .chapterBtn .chFaces img+img{margin-left:-12px}
+  .chapterBtn .chBody{flex:1;min-width:0}
+  .chapterBtn .chTitle{font-weight:900;font-size:15px;color:#fff}
+  .chapterBtn .chSub{font-size:12px;color:#a9c6ff;font-weight:700;line-height:1.45;margin-top:1px}
+  .chapterBtn .chMeta{font-size:11.5px;color:#ffd166;font-weight:900;white-space:nowrap;text-align:right}
+  #resultStory{margin:12px 0 2px;display:flex;flex-direction:column;gap:8px}
+  .resultLine{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.94);
+    border-radius:13px;padding:8px 12px}
+  .resultLine img{width:42px;height:52px;object-fit:cover;object-position:50% 12%;border-radius:8px;flex:none}
+  .resultLine b{font-size:12px;color:#c2185b;display:block}
+  .resultLine span{color:#23264d;font-size:13.5px;font-weight:700;line-height:1.45}
+  @media (max-width:700px){
+    #storyCard{padding:16px 16px 14px}
+    .storyChar{min-width:128px}
+    .storyChar img{width:46px;height:58px}
+    #storyDialog img{width:48px;height:60px}
+    #storyText{font-size:14px}
+    .chapterBtn{gap:9px;padding:8px 10px}
+    .chapterBtn .chNum{font-size:18px;min-width:30px}
+    .chapterBtn .chFaces img{width:33px;height:42px}
+    .chapterBtn .chMeta{display:none}
+  }
   #errBox{position:fixed;left:10px;bottom:10px;z-index:99;display:none;max-width:90vw;padding:10px 14px;
     background:rgba(90,10,20,.92);color:#ffe3e3;font-size:13px;border-radius:8px;white-space:pre-wrap}
 
@@ -318,7 +373,8 @@
     #roundInfo .sub{flex-wrap:wrap;gap:4px 8px}
     #startCard{flex-direction:column}
     #startOverlay{align-items:flex-start}
-    #startImg{min-height:clamp(136px,37vw,184px);order:-1}
+    #startImg{min-height:clamp(92px,25vw,118px);order:-1}
+    #startOverlay{padding:10px;padding-bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     #startImg img{object-position:50% 30%}
     #startImg .cap{font-size:11px;padding:2px 8px;bottom:6px}
     .castRow{flex-wrap:nowrap;gap:8px;margin:7px 0 0}
@@ -329,9 +385,9 @@
     #startText .kicker{display:none}
     #startText h1{font-size:26px;margin:3px 0 0}
     #startText .sub{font-size:12.5px}
-    #startText p{font-size:12px;margin:7px 0;line-height:1.45}
-    #startText p.howto{font-size:11.5px;margin:7px 0 0}
-    #stageInfo{padding:7px 10px;font-size:12px;margin:7px 0 0;line-height:1.45}
+    #startText p{font-size:11.5px;margin:5px 0;line-height:1.38}
+    #startText p.howto{display:none}
+    #stageInfo{padding:6px 10px;font-size:11.5px;margin:6px 0 0;line-height:1.38}
     #stageInfo b{font-size:15px}
     .startBtns{margin-top:9px;gap:8px;display:grid;grid-template-columns:1fr 1fr}
     .bigBtn,.ghostBtn{height:44px;padding:0 8px}
@@ -357,6 +413,7 @@
     <div class="sub"><span id="zoneLabel"></span><span id="wallLabel">패산 28</span><span id="doraLabel">도라표시</span><span id="dealerLabel"></span></div>
   </div>
   <div id="topBtns">
+    <button class="iconBtn" id="storyBtn">스토리</button>
     <button class="iconBtn" id="stageBtn">스테이지</button>
     <button class="iconBtn" id="rulesBtn">점수표</button>
     <button class="iconBtn" id="soundBtn" aria-label="소리 켜기 끄기">소리 ON</button>
@@ -388,12 +445,9 @@
       <div class="kicker">WEB 3D MINI MAHJONG · 미니마작</div>
       <h1>미니마작</h1>
       <div class="sub">— 벚꽃 패전선 —</div>
-      <p>플레이어, 드디어 개장했어요! 3D 테이블에서 <b>쿠로네·미코토</b>와 벌이는 3인 미니마작 <b>100스테이지</b> 도전이에요. 각 스테이지는 처음엔 전원 <b>소지금 40점</b>으로 시작해, 상대 둘 중 한 명을 <b>파산</b>시키면 다음 스테이지로 넘어가요. 플레이어가 파산하면 재도전! <b>재시작·다시하기를 눌러도 스테이지별 마지막 소지금은 그대로 유지</b>돼요. 뒤로 갈수록 상대가 강해져요.<br>
+      <p>플레이어, 드디어 개장했어요! 전설의 「봄의 패」가 <b>스무 조각</b>으로 흩어졌어요. 3D 테이블에서 스무 곳을 돌며 <b>스테이지마다 다른 두 상대</b>와 벌이는 3인 미니마작 <b>20스테이지 스토리</b>예요. 각 스테이지는 처음엔 전원 <b>소지금 40점</b>으로 시작해, 상대 둘 중 한 명을 <b>파산</b>시키면 조각을 되찾고 다음 이야기로 넘어가요. 플레이어가 파산하면 재도전! <b>재시작·다시하기를 눌러도 스테이지별 마지막 소지금은 그대로 유지</b>돼요. 뒤로 갈수록 상대가 강해져요.<br>
       패는 <b>삭자 1~9·발·중</b> 각 4장, 총 <b>44장</b>! 손패 5장에서 한 장 뽑아 <b>3장+3장 두 세트</b>를 완성하고, <b>5점 이상</b>이어야 오를 수 있어요. 순자 1점·각자 2점에 적색패·도라·탕야오·찬타 보너스, 올 그린·칭야오·슈퍼 레드 역만까지 노려봐요.</p>
-      <div class="castRow">
-        <div class="castChip kurone"><img src="assets/kurone.webp" alt="쿠로네 프로필"><span>쿠로네<small>검은 고양이 · 우측 상대</small></span></div>
-        <div class="castChip mikoto"><img src="assets/mikoto.webp" alt="미코토 프로필"><span>미코토<small>신사의 무녀 · 좌측 상대</small></span></div>
-      </div>
+      <div class="castRow" id="castRow"></div>
       <div id="stageInfo"></div>
       <p class="howto">조작: 패 클릭 = 버리기 · 론/쯔모 버튼 = 오르기 · 힌트 = 아카리의 추천패 · 선 플레이어는 승리 시 +2점 · 소지금은 스테이지별로 이 기기에 저장돼 재시작해도, 다른 스테이지를 다녀와도 마지막 점수부터 이어져요</p>
       <div class="startBtns">
@@ -423,6 +477,7 @@
     <div id="resultYaku"></div>
     <div id="resultScore"></div>
     <div id="resultScores"></div>
+    <div id="resultStory"></div>
     <div class="startBtns">
       <button class="bigBtn" id="nextBtn">다음 국으로</button>
       <button class="ghostBtn" id="againBtn">다시하기</button>
@@ -463,6 +518,25 @@
     <div class="rulesNote">보너스와 역만은 <b>둘 중 하나로만</b> 계산해요. 선 플레이어일 때 승리하면 <b>추가 2점</b>이며, 이 2점도 최소 5점 판정에 포함돼요!</div>
     <div class="startBtns">
       <button class="bigBtn" id="rulesClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="storyOverlay">
+  <div id="storyCard" class="plate">
+    <div id="storyChapter"></div>
+    <div id="storyTitle"></div>
+    <div id="storyEp"></div>
+    <p id="storyScene"></p>
+    <div id="storyCast"></div>
+    <div id="storyDialog">
+      <img id="storyFace" src="assets/akari.webp" alt="">
+      <div><div id="storySpeaker"></div><div id="storyText"></div></div>
+    </div>
+    <div id="storyDots"></div>
+    <div class="startBtns">
+      <button class="bigBtn" id="storyNext">다음 대사</button>
+      <button class="ghostBtn" id="storySkip">건너뛰고 대국 시작</button>
     </div>
   </div>
 </div>
@@ -676,7 +750,8 @@ function handPotential(hand,doraType){
   if(hand.every(function(x){return x.t>=1&&x.t<=7}))v+=5;
   return v;
 }
-function chooseDiscardIndex(hand6,doraType,isDealer,skill){
+/* defense: {types:플레이어 오름패 종류 배열, weight:0~1} — 강할수록 그 패를 피해서 버린다 */
+function chooseDiscardIndex(hand6,doraType,isDealer,skill,defense){
   if(skill===undefined)skill=1;
   if(Math.random()<(1-skill)*0.35)
     return Math.floor(Math.random()*hand6.length);
@@ -694,6 +769,8 @@ function chooseDiscardIndex(hand6,doraType,isDealer,skill){
         v-=135; /* 모양만 텐파이이고 5점 대기가 없으면 깨고 다시 만든다 */
       }
     }
+    if(defense&&defense.weight>0&&defense.types.indexOf(hand6[i].t)>=0)
+      v-=defense.weight*110;
     v+=Math.random()*(3+(1-skill)*55);
     if(v>bestVal){bestVal=v;bestIdx=i}
   }
@@ -1163,10 +1240,9 @@ function buildEnvironment(){
   });
 }
 
-/* ================= 구역별 배경 장식 =================
-   10개 구역마다 전용 장식 그룹을 만들어 두고, 현재 구역 것만 켠다.
-   공통 요소(네온·랜턴·파티클·펠트·조명)는 applyZoneTheme3D가 구역 색으로 바꾼다.
-   조명은 어느 구역에서도 깜빡이지 않고 상시 점등이다. */
+/* 스테이지별 배경 장식: 20개 챕터마다 전용 장식 그룹을 만들어 두고 현재 것만 켠다.
+   공통 요소(네온·랜턴·파티클·펠트·조명)는 applyZoneTheme3D가 스테이지 색으로 바꾼다.
+   조명은 어느 스테이지에서도 깜빡이지 않고 상시 점등이다. */
 function stdMat(color,rough,metal,emissive,ei){
   return new THREE.MeshStandardMaterial({color:color,roughness:rough===undefined?0.6:rough,
     metalness:metal||0,emissive:emissive||0x000000,emissiveIntensity:ei||0});
@@ -1234,10 +1310,84 @@ function skyDisc(color,r,x,y,z,haloColor,haloScale){
 function addFloater(obj,spin){
   floaters.push({obj:obj,baseY:obj.position.y,phase:Math.random()*Math.PI*2,spin:spin||0});
 }
+function lanternString(gr,y,z,colors,n,span){
+  for(var i=0;i<n;i++){
+    var x=-span/2+span*(n===1?0.5:i/(n-1));
+    var sag=Math.sin(i/(n-1)*Math.PI)*-0.9;
+    var col=colors[i%colors.length];
+    var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.42,14,10),neonBasic(col));
+    lamp.scale.y=0.82;
+    lamp.position.set(x,y+sag,z);
+    lamp.add(haloSprite(col,1.7,0.34));
+    gr.add(lamp);addFloater(lamp,0);
+  }
+}
+function stall(gr,x,z,rot,awningColor,glowColor){
+  var RB=THREE.RoundedBoxGeometry||THREE.BoxGeometry;
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new RB(3.6,2.0,2.0,2,0.12),stdMat(0x4a2f1d,0.85));
+  body.position.y=1.0;g.add(body);
+  var counter=new THREE.Mesh(new RB(3.9,0.22,2.4,2,0.06),stdMat(0x6e4a2a,0.8));
+  counter.position.y=2.05;g.add(counter);
+  [-1.7,1.7].forEach(function(px){
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,3.4,7),stdMat(0x2c1c12,0.85));
+    post.position.set(px,1.7,0.9);g.add(post);
+  });
+  var awning=new THREE.Mesh(new RB(4.4,0.18,2.9,2,0.06),
+    stdMat(awningColor,0.7,0,awningColor,0.45));
+  awning.position.set(0,3.55,0.35);awning.rotation.x=0.24;g.add(awning);
+  var sign=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.5,0.14),neonBasic(glowColor));
+  sign.position.set(0,2.95,1.12);g.add(sign);
+  g.position.set(x,-1.6,z);g.rotation.y=rot;gr.add(g);
+  return g;
+}
+function bambooGrove(gr){
+  [[-13,-10],[-10,-13],[-16,-4],[13,-11],[10,-14],[16,-4],[-6,-16],[6,-16]].forEach(function(pos,ci){
+    for(var i=0;i<5;i++){
+      var h=7+((ci*3+i*2)%5);
+      var stalk=new THREE.Mesh(new THREE.CylinderGeometry(0.20,0.26,h,8),
+        stdMat(i%2?0x2e7a3d:0x43a047,0.7,0,0x0f3d1a,0.65));
+      stalk.position.set(pos[0]+(i-2)*0.75,h/2-1.6,pos[1]+((i%3)-1)*0.7);
+      stalk.rotation.z=(i-2)*0.045;gr.add(stalk);
+      for(var lf=0;lf<3;lf++){
+        var leaf=new THREE.Mesh(new THREE.ConeGeometry(0.34,2.0,6),
+          stdMat(0x66bb6a,0.85,0,0x1b4d24,0.7));
+        leaf.position.set(stalk.position.x+(lf-1)*0.7,h-2.2-lf*0.9,stalk.position.z);
+        leaf.rotation.z=(lf-1)*0.9;gr.add(leaf);
+      }
+    }
+  });
+}
+function roseArch(gr,x,z,rot){
+  var g=new THREE.Group();
+  var hedge=stdMat(0x1b4d2a,0.9,0,0x0a2e16,0.6);
+  [-2.6,2.6].forEach(function(px){
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.7,5.6,10),hedge);
+    post.position.set(px,1.2,0);g.add(post);
+  });
+  var top=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.55,10,24,Math.PI),hedge);
+  top.position.y=4.0;g.add(top);
+  var roseCols=[0xff4081,0xff1744,0xffb3d4,0xffd166];
+  for(var i=0;i<16;i++){
+    var a=i/16*Math.PI;
+    var rose=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),
+      stdMat(roseCols[i%4],0.6,0,roseCols[i%4],0.7));
+    rose.position.set(Math.cos(a)*2.6,4.0+Math.sin(a)*2.6,0.45);
+    g.add(rose);
+  }
+  [-2.6,2.6].forEach(function(px){
+    for(var j=0;j<4;j++){
+      var r2=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,10),
+        stdMat(roseCols[j%4],0.6,0,roseCols[j%4],0.7));
+      r2.position.set(px+(j%2?0.5:-0.5),0.4+j*1.2,0.45);g.add(r2);
+    }
+  });
+  g.position.set(x,-1.6,z);g.rotation.y=rot;gr.add(g);
+}
 function buildZoneDecor(){
   var RB=THREE.RoundedBoxGeometry||THREE.BoxGeometry;
   decorGroups=[];
-  for(var i=0;i<10;i++){
+  for(var i=0;i<20;i++){
     var g=new THREE.Group();g.visible=(i===0);
     scene.add(g);decorGroups.push(g);
   }
@@ -1245,20 +1395,47 @@ function buildZoneDecor(){
   var z0=decorGroups[0];
   var t0=makeTorii(0xa11a38,0xff5c7a,1);t0.position.set(0,0,-19);z0.add(t0);
   addTrees(z0,0xd96aa8,0x7a1a47);
-  /* 2 네온 신사 */
+  lanternString(z0,6.4,-13,[0xffb3d4,0xffd166,0x7df3ff],9,20);
+  /* 2 대나무 찻집 */
   var z1=decorGroups[1];
-  var t1=makeTorii(0x5e0a2e,0xff3355,1.18);t1.position.set(0,-0.4,-20);z1.add(t1);
-  [-9,-4.5,4.5,9].forEach(function(x){
-    var l=stoneLantern(0xff5577);l.position.set(x,-1.6,-12.5);z1.add(l);
+  bambooGrove(z1);
+  var hut=new THREE.Group();
+  var hutBody=new THREE.Mesh(new RB(6.4,3.4,3.4,2,0.15),stdMat(0x5a4028,0.85));
+  hutBody.position.y=1.7;hut.add(hutBody);
+  var hutRoof=new THREE.Mesh(new THREE.ConeGeometry(5.2,2.2,4),stdMat(0x2e5a3d,0.85,0,0x0f2e1a,0.6));
+  hutRoof.position.y=4.5;hutRoof.rotation.y=Math.PI/4;hutRoof.scale.z=0.72;hut.add(hutRoof);
+  var hutWin=new THREE.Mesh(new THREE.BoxGeometry(3.6,1.5,0.16),neonBasic(0xffd98a));
+  hutWin.position.set(0,1.9,1.76);hut.add(hutWin);
+  hut.position.set(0,-1.6,-17);z1.add(hut);
+  [-8,8].forEach(function(x){
+    var l=stoneLantern(0xa8e063);l.position.set(x,-1.6,-11.5);z1.add(l);
   });
-  [[-14.5,-4],[14.5,-4]].forEach(function(pos){
-    var l=stoneLantern(0xb388ff);l.position.set(pos[0],-1.6,pos[1]);l.scale.setScalar(1.25);z1.add(l);
-  });
-  addTrees(z1,0x7e3fa8,0x3d1066);
-  /* 3 달빛 항구 */
+  /* 3 네온 시장 */
   var z2=decorGroups[2];
-  z2.add(skyDisc(0xf7efce,3.1,10,11,-27,0xffe082,13));
-  [[-13.5,-9,0.55],[13.5,-10,-0.55],[-6.5,-16.5,0.25]].forEach(function(bp){
+  stall(z2,-10.5,-12,0.4,0xff2e88,0xffd166);
+  stall(z2,10.5,-12,-0.4,0x00b8d9,0xff2e88);
+  stall(z2,-14.5,-4,0.9,0xffb300,0x37e6ff);
+  stall(z2,14.5,-4,-0.9,0x7c4dff,0xffd166);
+  lanternString(z2,7.2,-13,[0xff2e88,0xffb300,0x37e6ff,0x69f0ae],11,24);
+  lanternString(z2,8.6,-17,[0xffd166,0xff2e88,0x37e6ff],9,28);
+  /* 4 달빛 항구 */
+  var z3=decorGroups[3];
+  z3.add(skyDisc(0xf7efce,3.1,10,11,-27,0xffe082,13));
+  var lighthouse=new THREE.Group();
+  var lhBody=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.5,8.5,14),
+    stdMat(0xe8eef4,0.7,0,0x33506e,0.5));
+  lhBody.position.y=4.25;lighthouse.add(lhBody);
+  [2.2,5.2].forEach(function(y){
+    var band=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.36,1.1,14),
+      stdMat(0xd32f2f,0.7,0,0x6e0f0f,0.6));
+    band.position.y=y;lighthouse.add(band);
+  });
+  var lhLamp=new THREE.Mesh(new THREE.SphereGeometry(0.85,16,12),neonBasic(0xffe082));
+  lhLamp.position.y=9.2;lhLamp.add(haloSprite(0xffe082,5.5,0.42));lighthouse.add(lhLamp);
+  var lhRoof=new THREE.Mesh(new THREE.ConeGeometry(1.5,1.4,14),stdMat(0x263238,0.7));
+  lhRoof.position.y=10.4;lighthouse.add(lhRoof);
+  lighthouse.position.set(-14,-1.6,-14);z3.add(lighthouse);
+  [[13.5,-10,-0.55],[-6.5,-16.5,0.25],[7,-15,0.4]].forEach(function(bp){
     var boat=new THREE.Group();
     var hull=new THREE.Mesh(new RB(4.6,1.0,1.7,2,0.25),stdMat(0x4a2f1d,0.8));
     hull.position.y=0.3;boat.add(hull);
@@ -1273,14 +1450,20 @@ function buildZoneDecor(){
     var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.30,12,10),neonBasic(0xffe082));
     lamp.position.set(0,6.9,0);lamp.add(haloSprite(0xffe082,1.9,0.4));boat.add(lamp);
     boat.position.set(bp[0],-1.5,bp[1]);boat.rotation.y=bp[2];
-    z2.add(boat);addFloater(boat,0);
+    z3.add(boat);addFloater(boat,0);
   });
-  [[-10,-13],[10.5,-14],[-15,-5],[15,-6]].forEach(function(pos){
-    var crate=new THREE.Mesh(new RB(1.6,1.6,1.6,2,0.1),stdMat(0x5a4028,0.85));
-    crate.position.set(pos[0],-0.8,pos[1]);crate.rotation.y=Math.random();z2.add(crate);
+  /* 5 네온 신사 */
+  var z4=decorGroups[4];
+  var t4=makeTorii(0x5e0a2e,0xff3355,1.18);t4.position.set(0,-0.4,-20);z4.add(t4);
+  [-9,-4.5,4.5,9].forEach(function(x){
+    var l=stoneLantern(0xff5577);l.position.set(x,-1.6,-12.5);z4.add(l);
   });
-  /* 4 전뇌 아케이드 */
-  var z3=decorGroups[3];
+  [[-14.5,-4],[14.5,-4]].forEach(function(pos){
+    var l=stoneLantern(0xb388ff);l.position.set(pos[0],-1.6,pos[1]);l.scale.setScalar(1.25);z4.add(l);
+  });
+  addTrees(z4,0x7e3fa8,0x3d1066);
+  /* 6 전뇌 아케이드 */
+  var z5=decorGroups[5];
   var wireCols=[0xff2ee6,0x00e5ff,0xccff00];
   for(var w=0;w<12;w++){
     var wa=w/12*Math.PI*2+0.3,wr=12.5+Math.random()*4;
@@ -1289,7 +1472,7 @@ function buildZoneDecor(){
       color:new THREE.Color(wireCols[w%3]).multiplyScalar(1.5),wireframe:true}));
     wire.position.set(Math.sin(wa)*wr,2.2+Math.random()*4.6,Math.cos(wa)*wr-3.5);
     if(wire.position.z>8)wire.position.z=8;
-    z3.add(wire);addFloater(wire,0.7);
+    z5.add(wire);addFloater(wire,0.7);
   }
   [21,27].forEach(function(size,si){
     var frame=new THREE.Group();
@@ -1299,29 +1482,46 @@ function buildZoneDecor(){
         neonBasic(si?0x00e5ff:0xff2ee6,0.8));
       bar.position.set(e[0],0,e[1]);frame.add(bar);
     });
-    frame.position.y=-1.55;frame.rotation.y=si?0.78:0.39;z3.add(frame);
+    frame.position.y=-1.55;frame.rotation.y=si?0.78:0.39;z5.add(frame);
   });
-  /* 5 홍련 온천 */
-  var z4=decorGroups[4];
-  addTrees(z4,0xc63a1e,0x661408);
+  /* 7 홍련 온천 */
+  var z6=decorGroups[6];
+  addTrees(z6,0xc63a1e,0x661408);
   [[-10,-13],[10,-13],[-15,-6],[15,-7],[0,-16.5]].forEach(function(pos){
     var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.5+Math.random(),0),
       stdMat(0x4a3a3a,0.95));
     rock.position.set(pos[0],-1.1,pos[1]);rock.scale.y=0.72;
-    rock.rotation.set(Math.random(),Math.random()*3,0);z4.add(rock);
+    rock.rotation.set(Math.random(),Math.random()*3,0);z6.add(rock);
   });
   [-7,7].forEach(function(x){
-    var l=stoneLantern(0xffb74d);l.position.set(x,-1.6,-11);l.scale.setScalar(1.2);z4.add(l);
+    var l=stoneLantern(0xffb74d);l.position.set(x,-1.6,-11);l.scale.setScalar(1.2);z6.add(l);
   });
   for(var st=0;st<9;st++){
     var steam=haloSprite(0xffe8dd,4.5+Math.random()*3,0.10);
     var sa=Math.random()*Math.PI*2,sr=10+Math.random()*6;
     steam.position.set(Math.sin(sa)*sr,0.6+Math.random()*2.6,Math.cos(sa)*sr-4);
     if(steam.position.z>7)steam.position.z=7;
-    z4.add(steam);addFloater(steam,0);
+    z6.add(steam);addFloater(steam,0);
   }
-  /* 6 별빛 천문대 */
-  var z5=decorGroups[5];
+  /* 8 장미 정원 */
+  var z7=decorGroups[7];
+  roseArch(z7,0,-15,0);
+  roseArch(z7,-13,-8,0.7);
+  roseArch(z7,13,-8,-0.7);
+  [[-9,-12],[9,-12],[-15,-2],[15,-2]].forEach(function(pos,ci){
+    var bush=new THREE.Mesh(new THREE.SphereGeometry(1.9,16,12),
+      stdMat(0x1b4d2a,0.9,0,0x0a2e16,0.6));
+    bush.scale.y=0.72;bush.position.set(pos[0],-0.5,pos[1]);z7.add(bush);
+    for(var ri=0;ri<7;ri++){
+      var rose=new THREE.Mesh(new THREE.SphereGeometry(0.30,10,8),
+        stdMat([0xff4081,0xff1744,0xffb3d4][(ci+ri)%3],0.6,0,0x7a0a33,0.8));
+      var ra=ri/7*Math.PI*2;
+      rose.position.set(pos[0]+Math.cos(ra)*1.5,0.1+((ri*37)%10)/7,pos[1]+Math.sin(ra)*1.3);
+      z7.add(rose);
+    }
+  });
+  /* 9 별빛 천문대 */
+  var z8=decorGroups[8];
   var planet=new THREE.Group();
   var globe=new THREE.Mesh(new THREE.SphereGeometry(3.3,28,20),
     stdMat(0x4a3fa8,0.55,0.1,0x1c1466,0.9));
@@ -1330,11 +1530,11 @@ function buildZoneDecor(){
     stdMat(0xc9a24d,0.4,0.6,0x664d10,0.8));
   pring.rotation.x=Math.PI/2.35;planet.add(pring);
   var phalo=haloSprite(0x7c4dff,15,0.30);phalo.material.fog=false;planet.add(phalo);
-  planet.position.set(-11,9.5,-26);z5.add(planet);addFloater(planet,0.05);
-  z5.add(skyDisc(0xdfe9ff,1.5,12,12,-27,0x40c4ff,7));
+  planet.position.set(-11,9.5,-26);z8.add(planet);addFloater(planet,0.05);
+  z8.add(skyDisc(0xdfe9ff,1.5,12,12,-27,0x40c4ff,7));
   var dome=new THREE.Mesh(new THREE.SphereGeometry(4.2,24,14,0,Math.PI*2,0,Math.PI/2),
     stdMat(0x2a3a6e,0.45,0.5,0x101c44,0.7));
-  dome.position.set(14,-1.6,-13);z5.add(dome);
+  dome.position.set(14,-1.6,-13);z8.add(dome);
   var scope=new THREE.Group();
   var tube=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.55,3.6,14),
     stdMat(0xc9a24d,0.35,0.7,0x55400c,0.6));
@@ -1343,20 +1543,20 @@ function buildZoneDecor(){
     var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,2.6,6),stdMat(0x333a52,0.6,0.4));
     leg.position.set(off,0.9,off*0.5);leg.rotation.z=off*0.5;scope.add(leg);
   });
-  scope.position.set(-14.5,-1.6,-6);scope.rotation.y=0.7;z5.add(scope);
-  /* 7 심해 카지노 */
-  var z6=decorGroups[6];
+  scope.position.set(-14.5,-1.6,-6);scope.rotation.y=0.7;z8.add(scope);
+  /* 10 심해 카지노 */
+  var z9=decorGroups[9];
   var coralCols=[0xff6e9e,0xff8a5c,0x00c9a7];
   [[-13,-10],[13,-11],[-16,-3],[16,-4],[-8,-15],[8,-15]].forEach(function(pos,ci){
     for(var cn=0;cn<4;cn++){
       var coral=new THREE.Mesh(new THREE.ConeGeometry(0.42,1.6+Math.random()*1.8,7),
         stdMat(coralCols[(ci+cn)%3],0.7,0,coralCols[(ci+cn)%3],0.35));
       coral.position.set(pos[0]+(Math.random()-0.5)*2.2,-0.9,pos[1]+(Math.random()-0.5)*2);
-      coral.rotation.z=(Math.random()-0.5)*0.5;z6.add(coral);
+      coral.rotation.z=(Math.random()-0.5)*0.5;z9.add(coral);
     }
     var kelp=new THREE.Mesh(new THREE.ConeGeometry(0.5,5.2,7),
       stdMat(0x0a7a52,0.8,0,0x043d28,0.8));
-    kelp.position.set(pos[0]*1.08,0.8,pos[1]-1);kelp.rotation.z=0.16;z6.add(kelp);
+    kelp.position.set(pos[0]*1.08,0.8,pos[1]-1);kelp.rotation.z=0.16;z9.add(kelp);
   });
   for(var bb=0;bb<14;bb++){
     var bubble=new THREE.Mesh(new THREE.SphereGeometry(0.24+Math.random()*0.4,14,10),
@@ -1365,28 +1565,28 @@ function buildZoneDecor(){
     var ba=Math.random()*Math.PI*2,br=10+Math.random()*6;
     bubble.position.set(Math.sin(ba)*br,Math.random()*5.5,Math.cos(ba)*br-4);
     if(bubble.position.z>8)bubble.position.z=8;
-    z6.add(bubble);addFloater(bubble,0);
+    z9.add(bubble);addFloater(bubble,0);
   }
   [[-11,-13],[11,-13]].forEach(function(pos){
     var chest=new THREE.Mesh(new RB(2.0,1.1,1.4,2,0.12),stdMat(0x6e4a1d,0.7,0.2));
-    chest.position.set(pos[0],-1.05,pos[1]);z6.add(chest);
+    chest.position.set(pos[0],-1.05,pos[1]);z9.add(chest);
     var gold=new THREE.Mesh(new THREE.SphereGeometry(0.85,14,10),
       stdMat(0xffd166,0.3,0.8,0x8a6410,0.9));
-    gold.scale.y=0.45;gold.position.set(pos[0],-0.45,pos[1]);z6.add(gold);
+    gold.scale.y=0.45;gold.position.set(pos[0],-0.45,pos[1]);z9.add(gold);
   });
-  /* 8 황금 사막 */
-  var z7=decorGroups[7];
-  z7.add(skyDisc(0xffc46b,3.6,-10,10,-27,0xff8a3d,15));
+  /* 11 황금 사막 */
+  var z10=decorGroups[10];
+  z10.add(skyDisc(0xffc46b,3.6,-10,10,-27,0xff8a3d,15));
   [[0,-21,7.5,8.5],[-13,-15,5,5.6],[13,-16,5.8,6.4]].forEach(function(py){
     var pyr=new THREE.Mesh(new THREE.ConeGeometry(py[2],py[3],4),
       stdMat(0x9a7434,0.9,0,0x4a3208,0.55));
-    pyr.position.set(py[0],py[3]/2-1.6,py[1]);pyr.rotation.y=Math.PI/4;z7.add(pyr);
+    pyr.position.set(py[0],py[3]/2-1.6,py[1]);pyr.rotation.y=Math.PI/4;z10.add(pyr);
     var tip=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),neonBasic(0xffd166));
-    tip.position.set(py[0],py[3]-1.1,py[1]);z7.add(tip);addFloater(tip,0.9);
+    tip.position.set(py[0],py[3]-1.1,py[1]);z10.add(tip);addFloater(tip,0.9);
   });
   [[-15,-5],[15,-6],[-9,-12],[9,-12]].forEach(function(pos){
     var dune=new THREE.Mesh(new THREE.SphereGeometry(3.4,18,12),stdMat(0x7a5a28,0.95,0,0x38260a,0.5));
-    dune.scale.set(1.4,0.32,1);dune.position.set(pos[0],-1.7,pos[1]);z7.add(dune);
+    dune.scale.set(1.4,0.32,1);dune.position.set(pos[0],-1.7,pos[1]);z10.add(dune);
     var palm=new THREE.Group();
     var ptrunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.26,3.8,7),stdMat(0x4a3418,0.9));
     ptrunk.position.y=1.9;ptrunk.rotation.z=0.18;palm.add(ptrunk);
@@ -1398,10 +1598,43 @@ function buildZoneDecor(){
       leaf.rotation.set(Math.sin(la)*1.15,0,-Math.cos(la)*1.15);
       palm.add(leaf);
     }
-    palm.position.set(pos[0],-1.6,pos[1]);z7.add(palm);
+    palm.position.set(pos[0],-1.6,pos[1]);z10.add(palm);
   });
-  /* 9 설원 성채 */
-  var z8=decorGroups[8];
+  /* 12 시계탑 광장 */
+  var z11=decorGroups[11];
+  var clockTower=new THREE.Group();
+  var ctBody=new THREE.Mesh(new RB(4.6,13,4.6,2,0.2),stdMat(0x3a3466,0.75,0,0x181238,0.6));
+  ctBody.position.y=6.5;clockTower.add(ctBody);
+  var ctRoof=new THREE.Mesh(new THREE.ConeGeometry(4.0,3.6,4),stdMat(0x8e5a2a,0.7,0,0x3d2408,0.6));
+  ctRoof.position.y=14.8;ctRoof.rotation.y=Math.PI/4;clockTower.add(ctRoof);
+  var face=new THREE.Mesh(new THREE.CircleGeometry(1.85,36),
+    new THREE.MeshBasicMaterial({color:0xfff6dd}));
+  face.position.set(0,10.6,2.36);clockTower.add(face);
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(1.85,0.14,10,40),neonBasic(0xffc46b));
+  rim.position.set(0,10.6,2.38);clockTower.add(rim);
+  var hourHand=new THREE.Mesh(new THREE.BoxGeometry(0.16,1.05,0.08),stdMat(0x2a2440,0.6));
+  hourHand.position.set(0.28,10.95,2.44);hourHand.rotation.z=-0.7;clockTower.add(hourHand);
+  var minHand=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.5,0.08),stdMat(0x2a2440,0.6));
+  minHand.position.set(-0.1,11.25,2.44);minHand.rotation.z=0.25;clockTower.add(minHand);
+  var ctWin=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.2,0.14),neonBasic(0xffc46b));
+  ctWin.position.set(0,4.6,2.36);clockTower.add(ctWin);
+  clockTower.position.set(0,-1.6,-19);z11.add(clockTower);
+  [[-12,-11,2.2,0xffc46b],[12,-11,1.7,0x8e9eef],[-15,-4,1.4,0xff8fb3],[15,-4,1.9,0xffc46b]].forEach(function(gp){
+    var gear=new THREE.Group();
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(gp[2],0.34,10,28),
+      stdMat(0xc9a24d,0.4,0.7,0x55400c,0.8));
+    gear.add(ring);
+    for(var gi=0;gi<6;gi++){
+      var spoke=new THREE.Mesh(new THREE.BoxGeometry(0.3,gp[2]*1.85,0.3),
+        stdMat(0xa8843a,0.45,0.65,0x443208,0.7));
+      spoke.rotation.z=gi/6*Math.PI;gear.add(spoke);
+    }
+    var hub=new THREE.Mesh(new THREE.SphereGeometry(0.42,14,10),neonBasic(gp[3]));
+    gear.add(hub);
+    gear.position.set(gp[0],2.6,gp[1]);z11.add(gear);addFloater(gear,0.35);
+  });
+  /* 13 설원 성채 */
+  var z12=decorGroups[12];
   [[-13.5,-13],[13.5,-13],[0,-19]].forEach(function(pos,ti){
     var tower=new THREE.Group();
     var th=ti===2?9.5:7;
@@ -1415,7 +1648,7 @@ function buildZoneDecor(){
     snowCap.position.y=th+2.6;tower.add(snowCap);
     var win=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.9,0.2),neonBasic(0xffd166));
     win.position.set(0,th*0.62,2.05);tower.add(win);
-    tower.position.set(pos[0],-1.6,pos[1]);z8.add(tower);
+    tower.position.set(pos[0],-1.6,pos[1]);z12.add(tower);
   });
   [[-10,-9],[10,-9],[-16,-2],[16,-3],[-6,-14],[6,-14]].forEach(function(pos){
     for(var ic=0;ic<3;ic++){
@@ -1423,15 +1656,148 @@ function buildZoneDecor(){
         new THREE.MeshStandardMaterial({color:0xaee6ff,transparent:true,opacity:0.85,
           roughness:0.15,metalness:0.1,emissive:0x2a6a99,emissiveIntensity:0.9}));
       crystal.position.set(pos[0]+(Math.random()-0.5)*2,-0.6,pos[1]+(Math.random()-0.5)*1.6);
-      crystal.rotation.z=(Math.random()-0.5)*0.45;z8.add(crystal);
+      crystal.rotation.z=(Math.random()-0.5)*0.45;z12.add(crystal);
     }
     var mound=new THREE.Mesh(new THREE.SphereGeometry(2.6,16,10),stdMat(0xdceefc,0.95,0,0x4a6a8a,0.45));
-    mound.scale.set(1.3,0.3,1);mound.position.set(pos[0],-1.75,pos[1]+1.2);z8.add(mound);
+    mound.scale.set(1.3,0.3,1);mound.position.set(pos[0],-1.75,pos[1]+1.2);z12.add(mound);
   });
-  /* 10 벚꽃 패전선 최종전 */
-  var z9=decorGroups[9];
-  var t9=makeTorii(0x6e0218,0xff1744,1.35);t9.position.set(0,-0.8,-21);z9.add(t9);
-  addTrees(z9,0xa80f3d,0x57041f);
+  /* 14 화산 용암 동굴 */
+  var z13=decorGroups[13];
+  var volcano=new THREE.Mesh(new THREE.ConeGeometry(9.5,11,18),
+    stdMat(0x3d1a12,0.95,0,0x260a04,0.7));
+  volcano.position.set(0,3.9,-22);z13.add(volcano);
+  var lavaTop=new THREE.Mesh(new THREE.CircleGeometry(2.5,24),neonBasic(0xff6a00));
+  lavaTop.rotation.x=-Math.PI/2;lavaTop.position.set(0,9.35,-22);z13.add(lavaTop);
+  var lavaHalo=haloSprite(0xff5722,13,0.36);lavaHalo.position.set(0,9.6,-21);z13.add(lavaHalo);
+  [-3.4,0,3.4].forEach(function(off){
+    var flow=new THREE.Mesh(new THREE.BoxGeometry(0.85,8.6,0.3),neonBasic(0xff5722,0.9));
+    flow.position.set(off,4.6,-17.6+Math.abs(off)*0.55);
+    flow.rotation.x=0.62;flow.rotation.z=off*0.06;z13.add(flow);
+  });
+  [[-12,-10],[12,-10],[-15,-3],[15,-3],[-8,-14],[8,-14]].forEach(function(pos){
+    var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.7,0),stdMat(0x2e1a16,0.95,0,0x401008,0.7));
+    rock.position.set(pos[0],-0.9,pos[1]);rock.scale.y=0.8;
+    rock.rotation.set(Math.random(),Math.random()*3,0);z13.add(rock);
+    var ember=new THREE.Mesh(new THREE.OctahedronGeometry(0.42),neonBasic(0xff9100));
+    ember.position.set(pos[0],0.7,pos[1]);z13.add(ember);addFloater(ember,0.8);
+  });
+  /* 15 하늘섬 정거장 */
+  var z14=decorGroups[14];
+  [[-12,-13,3.6],[12,-14,4.2],[0,-19,5.2],[-15,-4,2.8],[15,-4,3.0]].forEach(function(isl,ii){
+    var island=new THREE.Group();
+    var top=new THREE.Mesh(new THREE.CylinderGeometry(isl[2],isl[2]*0.82,0.9,18),
+      stdMat(0x3d8a52,0.85,0,0x143d24,0.65));
+    island.add(top);
+    var under=new THREE.Mesh(new THREE.ConeGeometry(isl[2]*0.82,isl[2]*1.15,18),
+      stdMat(0x5a4a3a,0.95,0,0x241a10,0.55));
+    under.rotation.x=Math.PI;under.position.y=-isl[2]*0.58-0.4;island.add(under);
+    var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.24,1.8,7),stdMat(0x4a3418,0.9));
+    trunk.position.y=1.3;island.add(trunk);
+    var crown=new THREE.Mesh(new THREE.SphereGeometry(1.25,16,12),
+      stdMat(ii%2?0xffb3d4:0x69f0ae,0.8,0,ii%2?0x7a2a4d:0x14532d,0.8));
+    crown.scale.y=0.8;crown.position.y=2.7;island.add(crown);
+    island.position.set(isl[0],2.6+(ii%3)*1.1,isl[1]);
+    z14.add(island);addFloater(island,0);
+  });
+  [[-8,-16,0xff8fb3],[8.5,-15,0x7df3ff]].forEach(function(bp){
+    var balloon=new THREE.Group();
+    var env=new THREE.Mesh(new THREE.SphereGeometry(1.7,18,14),
+      stdMat(bp[2],0.55,0,bp[2],0.45));
+    env.scale.y=1.18;balloon.add(env);
+    var basket=new THREE.Mesh(new RB(0.95,0.8,0.95,2,0.1),stdMat(0x6e4a2a,0.85));
+    basket.position.y=-2.7;balloon.add(basket);
+    balloon.position.set(bp[0],6.8,bp[1]);z14.add(balloon);addFloater(balloon,0);
+  });
+  /* 16 네온 시티 루프탑 */
+  var z15=decorGroups[15];
+  var cityCols=[0x00e5ff,0xff2e88,0xccff00,0xffd166,0x7c4dff];
+  [[-16,-14,9],[-11,-17,13],[-5.5,-19,16],[0,-20,12],[5.5,-19,15],[11,-17,10],[16,-14,12],[-15,-5,7],[15,-5,8]].forEach(function(bd,bi){
+    var building=new THREE.Group();
+    var body=new THREE.Mesh(new RB(4.2,bd[2],4.2,2,0.12),stdMat(0x12122e,0.7,0.25,0x07071c,0.7));
+    body.position.y=bd[2]/2;building.add(body);
+    var edge=new THREE.Mesh(new THREE.BoxGeometry(4.35,0.16,4.35),neonBasic(cityCols[bi%5]));
+    edge.position.y=bd[2]+0.08;building.add(edge);
+    for(var wy=0;wy<Math.floor(bd[2]/1.7);wy++){
+      for(var wx=0;wx<3;wx++){
+        if((bi*7+wy*3+wx)%3===0)continue;
+        var win=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.85,0.1),
+          neonBasic(cityCols[(bi+wy+wx)%5],0.85));
+        win.position.set(-1.25+wx*1.25,1.4+wy*1.7,2.16);building.add(win);
+      }
+    }
+    building.position.set(bd[0],-1.6,bd[1]);z15.add(building);
+  });
+  /* 17 고서 도서관 */
+  var z16=decorGroups[16];
+  var bookCols=[0xa4133c,0x1565c0,0x2e7a3d,0xc9971c,0x5e35b1,0x8d5a1d];
+  [[-11,-14,0.35],[11,-14,-0.35],[0,-18,0],[-15,-5,0.85],[15,-5,-0.85]].forEach(function(sh,si){
+    var shelf=new THREE.Group();
+    var frame=new THREE.Mesh(new RB(6.4,8.6,1.1,2,0.12),stdMat(0x4a3016,0.85,0,0x1c1004,0.55));
+    frame.position.y=4.3;shelf.add(frame);
+    for(var row=0;row<4;row++){
+      var board=new THREE.Mesh(new THREE.BoxGeometry(5.9,0.18,1.25),stdMat(0x6e4a2a,0.85));
+      board.position.set(0,0.9+row*2.05,0.1);shelf.add(board);
+      for(var bk=0;bk<9;bk++){
+        var bh=1.25+((si*13+row*7+bk*3)%10)/22;
+        var book=new THREE.Mesh(new RB(0.52,bh,0.85,1,0.05),
+          stdMat(bookCols[(si+row+bk)%6],0.75,0,bookCols[(si+row+bk)%6],0.28));
+        book.position.set(-2.55+bk*0.64,0.99+row*2.05+bh/2,0.18);
+        if((row+bk)%7===0)book.rotation.z=0.16;
+        shelf.add(book);
+      }
+    }
+    shelf.position.set(sh[0],-1.6,sh[1]);shelf.rotation.y=sh[2];z16.add(shelf);
+  });
+  for(var fb=0;fb<6;fb++){
+    var flyBook=new THREE.Group();
+    [-0.55,0.55].forEach(function(side){
+      var page=new THREE.Mesh(new THREE.BoxGeometry(1.05,0.09,1.45),
+        stdMat(0xf5ecd7,0.85,0,0x6e5a2a,0.5));
+      page.position.x=side;page.rotation.z=side>0?-0.38:0.38;flyBook.add(page);
+    });
+    var fa=fb/6*Math.PI*2+0.5;
+    flyBook.position.set(Math.sin(fa)*11,3.4+(fb%3),Math.cos(fa)*10-6);
+    if(flyBook.position.z>7)flyBook.position.z=7;
+    z16.add(flyBook);addFloater(flyBook,0.5);
+  }
+  /* 18 축제 야그라 */
+  var z17=decorGroups[17];
+  var yagura=new THREE.Group();
+  [[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]].forEach(function(pp){
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.28,7.6,9),stdMat(0x8e1414,0.75,0,0x40060a,0.6));
+    post.position.set(pp[0],3.8,pp[1]);yagura.add(post);
+  });
+  var yStage=new THREE.Mesh(new RB(6.2,0.5,6.2,2,0.1),stdMat(0x6e2a16,0.85));
+  yStage.position.y=5.4;yagura.add(yStage);
+  var yRoof=new THREE.Mesh(new THREE.ConeGeometry(5.4,2.6,4),stdMat(0xa11a38,0.75,0,0x4d0818,0.65));
+  yRoof.position.y=9.2;yRoof.rotation.y=Math.PI/4;yagura.add(yRoof);
+  var drum=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.35,1.15,20),
+    stdMat(0xf5ecd7,0.7,0,0x6e5a2a,0.5));
+  drum.rotation.x=Math.PI/2;drum.position.set(0,6.9,0);yagura.add(drum);
+  var drumFace=new THREE.Mesh(new THREE.CircleGeometry(0.62,20),neonBasic(0xff5252));
+  drumFace.position.set(0,6.9,0.62);yagura.add(drumFace);
+  yagura.position.set(0,-1.6,-17);z17.add(yagura);
+  lanternString(z17,7.6,-12,[0xff5252,0xffd54f,0x69f0ae,0xff8fb3],11,26);
+  lanternString(z17,6.2,-8,[0xffd54f,0xff5252,0x7df3ff],9,30);
+  stall(z17,-13,-6,0.8,0xff5252,0xffd54f);
+  stall(z17,13,-6,-0.8,0x2e7a3d,0xff8fb3);
+  /* 19 월궁 */
+  var z18=decorGroups[18];
+  z18.add(skyDisc(0xfdf6d8,5.2,0,12,-29,0xf5e6b8,20));
+  var t18=makeTorii(0xe8e0f4,0xf5e6b8,1.25);t18.position.set(0,-0.6,-20);z18.add(t18);
+  [[-12,-12],[12,-12],[-15,-4],[15,-4]].forEach(function(pos){
+    var pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.85,1.05,8.6,12),
+      stdMat(0xe8e0f4,0.65,0.1,0x4d4470,0.6));
+    pillar.position.set(pos[0],2.7,pos[1]);z18.add(pillar);
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.72,16,12),neonBasic(0xf5e6b8));
+    orb.position.set(pos[0],7.6,pos[1]);orb.add(haloSprite(0xf5e6b8,3.2,0.36));z18.add(orb);
+    addFloater(orb,0);
+  });
+  addTrees(z18,0xd9c6ff,0x4d2a7a);
+  /* 20 벚꽃 패전선 최종전 */
+  var z19=decorGroups[19];
+  var t19=makeTorii(0x6e0218,0xff1744,1.35);t19.position.set(0,-0.8,-21);z19.add(t19);
+  addTrees(z19,0xa80f3d,0x57041f);
   for(var sh=0;sh<12;sh++){
     var sha=sh/12*Math.PI*2+0.2,shr=11.5+Math.random()*4.5;
     var shard=new THREE.Mesh(new THREE.OctahedronGeometry(0.6+Math.random()*0.5),
@@ -1439,13 +1805,14 @@ function buildZoneDecor(){
     shard.scale.y=1.9;
     shard.position.set(Math.sin(sha)*shr,2.4+Math.random()*4.8,Math.cos(sha)*shr-3.5);
     if(shard.position.z>8)shard.position.z=8;
-    z9.add(shard);addFloater(shard,0.8);
+    z19.add(shard);addFloater(shard,0.8);
   }
   var bigHalo=haloSprite(0xff1744,24,0.26);
-  bigHalo.position.set(0,8,-20);z9.add(bigHalo);
+  bigHalo.position.set(0,8,-20);z19.add(bigHalo);
+  lanternString(z19,6.8,-13,[0xff1744,0xffd166,0xd500f9],9,22);
 }
 
-/* 구역 테마 적용: 색감·조명·펠트·파티클·장식을 한 번에 교체 (상시 점등 유지) */
+/* 스테이지 테마 적용: 색감·조명·펠트·파티클·장식을 한 번에 교체 (상시 점등 유지) */
 var appliedZoneIdx3D=-1;
 function applyZoneTheme3D(z,idx){
   if(!scene||!z)return;
@@ -1900,6 +2267,7 @@ function resumeAudio(){
   try{
     if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended')audioCtx.resume();
+    startBGM();
   }catch(e){}
 }
 function tone(freq,dur,type,vol,delay,slideTo){
@@ -1930,6 +2298,115 @@ function sndClick(){tone(540,0.05,'triangle',0.10)}
 function sndRiichi(){[880,1174,1568,2093].forEach(function(f,i){tone(f,0.34,'triangle',0.16,i*0.09)});noiseHit(0.4,0.12,5200)}
 function sndWin(){[523,659,784,1046,1318,1568].forEach(function(f,i){tone(f,0.5,'triangle',0.18,i*0.11)});noiseHit(0.7,0.10,6000)}
 function sndLose(){[392,330,262].forEach(function(f,i){tone(f,0.4,'sine',0.14,i*0.16)})}
+
+/* ================= 배경 BGM (오리지널 루프) =================
+   작혼풍 라운지 분위기를 닮은 자체 작곡 8마디 루프를 Web Audio로 합성한다.
+   가야금/피아노풍 플럭 멜로디 + 스트링 패드 + 우드 베이스 + 브러시 셰이커.
+   자동재생 정책상 첫 사용자 입력(resumeAudio) 뒤에만 시작되고,
+   소리 ON/OFF 토글과 함께 켜지고 꺼진다. */
+var bgmGain=null,bgmTimer=null,bgmStep=0,bgmNextTime=0;
+var BGM_STEP=60/92/2; /* 92BPM, 8분음표 한 스텝(초) */
+var BGM_CHORDS=[ /* 마디별 [베이스, 패드 화음(미디 노트)] Am9 Fmaj7 Cmaj7 Em7 Fmaj7 Dm9 Am9 E7 */
+  [45,[57,60,64,71]],[41,[53,57,60,64]],[48,[55,59,64,67]],[40,[52,55,59,62]],
+  [41,[53,57,60,64]],[50,[53,57,60,64]],[45,[57,60,64,71]],[40,[52,56,59,62]]];
+var BGM_MELODY=[ /* 64스텝(8마디) 오리지널 멜로디, 0은 쉼표 */
+  76,0,72,74,0,69,0,0,  72,0,0,69,65,0,69,0,
+  76,0,79,76,72,0,74,0, 76,0,74,71,0,69,0,0,
+  77,0,76,72,74,0,72,0, 74,0,77,74,72,69,0,0,
+  76,0,79,81,79,76,74,72, 71,0,74,68,69,0,0,0];
+function bgmFreq(midi){return 440*Math.pow(2,(midi-69)/12)}
+function bgmPluck(midi,t,vol,dur){
+  var f=bgmFreq(midi);
+  [[f,'triangle',1],[f*2,'sine',0.32],[f*3,'sine',0.10]].forEach(function(part){
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=part[1];o.frequency.value=part[0];
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol*part[2],t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(bgmGain);o.start(t);o.stop(t+dur+0.05);
+  });
+}
+function bgmPad(notes,t,dur){
+  var filter=audioCtx.createBiquadFilter();
+  filter.type='lowpass';filter.frequency.value=950;filter.Q.value=0.4;
+  filter.connect(bgmGain);
+  notes.forEach(function(midi){
+    [-5,5].forEach(function(cents){
+      var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='triangle';o.frequency.value=bgmFreq(midi);o.detune.value=cents;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.016,t+dur*0.3);
+      g.gain.setValueAtTime(0.016,t+dur*0.75);
+      g.gain.linearRampToValueAtTime(0,t+dur);
+      o.connect(g);g.connect(filter);o.start(t);o.stop(t+dur+0.05);
+    });
+  });
+}
+function bgmBass(midi,t,vol){
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='sine';o.frequency.value=bgmFreq(midi);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+BGM_STEP*3.4);
+  o.connect(g);g.connect(bgmGain);o.start(t);o.stop(t+BGM_STEP*3.6);
+}
+function bgmBrush(t,vol){
+  var n=Math.floor(audioCtx.sampleRate*0.09);
+  var buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate);
+  var d=buf.getChannelData(0);
+  for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  var src=audioCtx.createBufferSource();src.buffer=buf;
+  var f=audioCtx.createBiquadFilter();f.type='highpass';f.frequency.value=5200;
+  var g=audioCtx.createGain();g.gain.value=vol;
+  src.connect(f);f.connect(g);g.connect(bgmGain);src.start(t);
+}
+function bgmScheduleStep(step,t){
+  var bar=Math.floor(step/8)%8,beat=step%8;
+  var chord=BGM_CHORDS[bar];
+  if(beat===0)bgmPad(chord[1],t,BGM_STEP*8.4);
+  if(beat===0)bgmBass(chord[0],t,0.085);
+  if(beat===4)bgmBass(chord[0]+7,t,0.055);
+  if(beat%2===0){ /* 잔잔한 아르페지오 */
+    var arpNotes=[0,2,1,3];
+    bgmPluck(chord[1][arpNotes[beat/2]]+12,t,0.030,BGM_STEP*2.6);
+  }
+  var mel=BGM_MELODY[step%64];
+  if(mel)bgmPluck(mel,t,0.105,BGM_STEP*3.8);
+  if(beat===2||beat===6)bgmBrush(t,0.016);
+  else if(beat%2===1)bgmBrush(t,0.006);
+}
+function bgmScheduler(){
+  if(!audioCtx||!soundOn)return;
+  if(bgmNextTime<audioCtx.currentTime-0.1)bgmNextTime=audioCtx.currentTime+0.05;
+  while(bgmNextTime<audioCtx.currentTime+0.35){
+    bgmScheduleStep(bgmStep,bgmNextTime);
+    bgmStep=(bgmStep+1)%64;
+    bgmNextTime+=BGM_STEP;
+  }
+}
+function startBGM(){
+  if(!soundOn||!audioCtx||bgmTimer)return;
+  if(!bgmGain){
+    bgmGain=audioCtx.createGain();bgmGain.gain.value=0;
+    bgmGain.connect(audioCtx.destination);
+  }
+  var t=audioCtx.currentTime;
+  bgmGain.gain.cancelScheduledValues(t);
+  bgmGain.gain.setValueAtTime(bgmGain.gain.value,t);
+  bgmGain.gain.linearRampToValueAtTime(0.5,t+1.4);
+  bgmNextTime=t+0.08;
+  bgmScheduler();
+  bgmTimer=setInterval(bgmScheduler,110);
+}
+function stopBGM(){
+  if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}
+  if(bgmGain&&audioCtx){
+    var t=audioCtx.currentTime;
+    bgmGain.gain.cancelScheduledValues(t);
+    bgmGain.gain.setValueAtTime(bgmGain.gain.value,t);
+    bgmGain.gain.linearRampToValueAtTime(0,t+0.3);
+  }
+}
 
 /* ================= 캐릭터 & 대사 ================= */
 var META=[
@@ -2008,6 +2485,384 @@ var LINES={
   oppThink:['…','음…','후후.','어머.']
 };
 
+/* ================= 스토리 모드: 20개 챕터 =================
+   벚꽃 패전선의 전설의 패 「봄의 패」가 스무 조각으로 흩어졌다.
+   플레이어는 아카리의 안내로 스무 곳을 돌며, 각 장소를 지키는 두 상대와
+   대국해 조각을 되찾는다. 스테이지마다 장소·배경·상대·난이도가 모두 다르다.
+   chars[0]=우측 상대(seat1), chars[1]=좌측 상대(seat2).
+   skill: 개인 실력 보정, def: 플레이어 대기패를 피하는 수비 성향(0~1) */
+var STAGES=[
+{title:'벚꽃 거리',ep:'봄바람과 첫 대국',decor:'sakura',
+ theme:{bg:0x0d0a26,fog:0x1a1038,a:0xff4fa3,b:0x37e6ff,c:0xffd166,floor:0x0b1230,pillar:0x1a2350,table:0x1b1440,amb:0x99aaff,felt:[0x0e5f6d,0x094757,0x052f42],petal:0xffb3d4,petalSize:0.23,petalSpeed:1,star:0xbfe3ff},
+ intro:'벚꽃이 흩날리는 거리 한가운데, 패전선의 첫 테이블이 열렸다. 전설의 「봄의 패」 첫 조각은 이 거리의 두 단골이 나눠 지키고 있다.',
+ akari:'플레이어, 여기가 출발점이에요! 쿠로네와 미코토 중 한 명을 파산시키면 첫 조각을 받을 수 있어요♪',
+ clear:'첫 조각을 되찾았어요! 조각에서 봄바람 냄새가 나요. 다음은 대나무 찻집이에요, 플레이어!',
+ fail:'으으, 첫 조각이 눈앞에서… 괜찮아요, 소지금 40점으로 다시 도전해요!',
+ chars:[
+  {name:'쿠로네',role:'밤거리의 검은 고양이',img:'assets/kurone.webp',cls:'kurone',color:'#b388ff',skill:0.03,def:0.4,
+   intro:'후후, 봄의 패 조각이 탐나? 그럼 날 파산시키고 가져가 봐.',
+   win:'후후, 잡았어.',think:'…냥.',clear:'졌다… 조각은 네 거야. 대신 다음엔 안 봐줘.',fail:'후후, 아직 멀었어, 플레이어.'},
+  {name:'미코토',role:'신사의 무녀',img:'assets/mikoto.webp',cls:'mikoto',color:'#4dffc3',skill:0,def:0.5,
+   intro:'신령님께서 오늘의 대국을 지켜보고 계세요. 정정당당히 겨뤄요.',
+   win:'신령님의 인도예요.',think:'음… 기도 중이에요.',clear:'신령님도 인정하셨어요. 조각을 맡길게요.',fail:'마음을 가다듬고 다시 오세요.'}]},
+{title:'대나무 찻집',ep:'말차 향과 느린 승부',decor:'bamboo',
+ theme:{bg:0x06180f,fog:0x0d2e1a,a:0x69f0ae,b:0xffd166,c:0x2e9e5b,floor:0x0a2415,pillar:0x143d24,table:0x0e2e1a,amb:0xb9f6ca,felt:[0x14532d,0x0d3d20,0x072a15],petal:0xc8f7c5,petalSize:0.18,petalSpeed:0.55,star:0xe8fbe8},
+ intro:'대나무 숲 속 찻집. 찻잔에서 김이 오르고, 두 번째 조각은 찻집 금고에 고이 모셔져 있다. 느긋한 분위기와 달리 승부는 치열하다.',
+ akari:'말차 한 잔의 여유… 가 아니라 집중이에요! 사사는 기다리는 승부에 강하니까 조심해요.',
+ clear:'두 번째 조각 획득! 찻집 주인님이 말차까지 대접해줬어요. 다음은 네온 시장이에요!',
+ fail:'말차는 맛있었지만 조각은 다음 기회에… 다시 도전해요, 플레이어!',
+ chars:[
+  {name:'사사',img:'assets/chars/sasa.webp',role:'대나무 찻집 주인',hair:'bun',hairC:'#1d4a2e',eye:'#2e9e5b',outfit:'#2e6b45',accent:'#a8e063',bg:['#0d3d20','#051f10'],pat:'leaf',acc:'flower',mouth:'smile',skill:0.02,def:0.65,
+   intro:'어서 오세요. 차 한 잔 드시고, 천천히 겨뤄볼까요?',
+   win:'차분함이 이겼네요.',think:'후후, 차 향이 좋네요.',clear:'어머, 제 패배예요. 조각과 말차, 둘 다 드릴게요.',fail:'급하면 차가 식어요. 천천히 다시 오세요.'},
+  {name:'린',img:'assets/chars/rin.webp',role:'말차 장인',hair:'bob',hairC:'#7ac74f',eye:'#33691e',outfit:'#f5f0dc',accent:'#69f0ae',bg:['#1b5e20','#0a2e12'],pat:'dot',acc:'ribbon',mouth:'smile',skill:-0.02,def:0.3,
+   intro:'제 말차처럼 진한 승부, 보여드릴게요!',
+   win:'거품처럼 가볍게 이겼어요!',think:'음~ 몇 도가 좋을까…',clear:'완패예요! 조각, 가져가세요.',fail:'아직 제 말차가 더 진하네요!'}]},
+{title:'네온 시장',ep:'흥정은 패로 한다',decor:'market',
+ theme:{bg:0x1a0518,fog:0x330a2e,a:0xff2e88,b:0xffb300,c:0x37e6ff,floor:0x260a22,pillar:0x40123a,table:0x330d2e,amb:0xffc4e0,felt:[0x571c4a,0x401236,0x2a0a24],petal:0xffd166,petalSize:0.17,petalSpeed:1.2,star:0xffe3f2},
+ intro:'밤이 깊을수록 빛나는 네온 시장. 세 번째 조각은 경매에 나올 예정이라, 시장 최고의 흥정꾼 둘이 먼저 대국으로 값을 매기자고 한다.',
+ akari:'여기선 패 한 장이 곧 돈이에요! 모모의 빠른 손과 진의 흥정 실력을 조심해요.',
+ clear:'세 번째 조각, 낙찰 완료! 시장 사람들이 박수쳐줬어요. 다음은 달빛 항구예요!',
+ fail:'흥정 실패… 그래도 시장은 밤새 열려 있어요. 다시 도전해요!',
+ chars:[
+  {name:'모모',img:'assets/chars/momo.webp',role:'야시장 상인',hair:'twin',hairC:'#ff6fae',eye:'#c2185b',outfit:'#ff8a3d',accent:'#ffd166',bg:['#4a0e36','#1c0516'],pat:'star',acc:'bell',mouth:'open',skill:0.04,def:0.25,
+   intro:'어서 와! 조각이 갖고 싶으면 나부터 파산시키고 가!',
+   win:'팔렸습니다~!',think:'이 패, 얼마에 팔까?',clear:'으아, 졌다! 조각은 서비스로 줄게!',fail:'흥정 결렬! 다음에 또 와!'},
+  {name:'진',img:'assets/chars/jin.webp',role:'흥정꾼',hair:'short',hairC:'#263238',eye:'#ffb300',outfit:'#37474f',accent:'#37e6ff',bg:['#12303a','#061418'],pat:'dot',acc:'glasses',mouth:'smirk',skill:0.05,def:0.7,
+   intro:'조각 값은 대국으로 정하지. 손해 보는 장사는 안 해.',
+   win:'계산대로야.',think:'흠, 수지가 안 맞아…',clear:'…좋은 거래였어. 조각은 네 몫이야.',fail:'아직 내 계산이 위야.'}]},
+{title:'달빛 항구',ep:'등대 아래의 약속',decor:'harbor',
+ theme:{bg:0x04101f,fog:0x0a2438,a:0x29b6f6,b:0xffe082,c:0x7df3ff,floor:0x071a2e,pillar:0x0f2c47,table:0x0a2138,amb:0x90caf9,felt:[0x0d4066,0x082e4d,0x041e33],petal:0xa8dcff,petalSize:0.17,petalSpeed:0.6,star:0xe3f2fd},
+ intro:'달빛이 부두를 비추는 항구. 네 번째 조각은 출항을 앞둔 배의 선장실에 실려 있어, 배가 떠나기 전에 승부를 끝내야 한다.',
+ akari:'배가 떠나기 전에 끝내야 해요! 루나의 차분함과 카이 선장의 과감함을 모두 상대해야 해요.',
+ clear:'출항 전에 네 번째 조각을 받았어요! 선장님이 뱃고동을 울려줬어요. 다음은 네온 신사예요!',
+ fail:'배가… 아직 안 떠났어요! 다시 도전해서 조각을 받아요!',
+ chars:[
+  {name:'루나',img:'assets/chars/luna.webp',role:'등대지기',hair:'long',hairC:'#cfd8dc',eye:'#29b6f6',outfit:'#1c3d5a',accent:'#ffe082',bg:['#0a2e4d','#04101f'],pat:'star',acc:'moonpin',mouth:'smile',skill:0.03,def:0.75,
+   intro:'등대 불빛 아래에선 거짓 패가 통하지 않아요.',
+   win:'달빛이 비춰줬어요.',think:'…파도 소리가 들려요.',clear:'빛이 당신 편이었네요. 조각을 드릴게요.',fail:'안개가 걷히면 다시 오세요.'},
+  {name:'카이',img:'assets/chars/kai.webp',role:'선장',hair:'pony',hairC:'#1565c0',eye:'#0d47a1',outfit:'#e3f2fd',accent:'#ff7043',bg:['#0d3a5c','#061a2e'],pat:'wave',acc:'cap',mouth:'open',skill:0.06,def:0.2,
+   intro:'조각은 배에 실렸어! 가져가려면 날 파산시켜 봐!',
+   win:'순풍이다!',think:'바람이 바뀌겠군…',clear:'하하, 졌다! 조각은 네 항해에 맡기지!',fail:'아직 내 배가 더 빨라!'}]},
+{title:'네온 신사',ep:'방울 소리와 붉은 도리이',decor:'shrine',
+ theme:{bg:0x150526,fog:0x2a0a44,a:0xff3355,b:0xb388ff,c:0xffd166,floor:0x180a33,pillar:0x2a1452,table:0x220a3d,amb:0xb39dff,felt:[0x341263,0x240a47,0x16062e],petal:0xff8a9e,petalSize:0.21,petalSpeed:0.85,star:0xd9c6ff},
+ intro:'붉은 도리이가 네온으로 빛나는 신사. 다섯 번째 조각은 본전 깊숙이 봉인되어, 무녀장과 방울 수집가의 허락 없이는 꺼낼 수 없다.',
+ akari:'여기 상대들은 수비의 달인이에요. 무리한 론은 금물, 차근차근 점수를 쌓아요!',
+ clear:'봉인이 풀렸어요! 다섯 번째 조각 획득. 다음은 전뇌 아케이드예요, 플레이어!',
+ fail:'방울 소리가 아직 멀게 들려요… 마음을 가다듬고 재도전해요!',
+ chars:[
+  {name:'아야메',img:'assets/chars/ayame.webp',role:'무녀장',hair:'hime',hairC:'#311b4d',eye:'#7c4dff',outfit:'#f8f0ff',accent:'#ff3355',bg:['#2a0a44','#12031f'],pat:'petal',acc:'ribbon',mouth:'flat',skill:0.07,def:0.85,
+   intro:'봉인을 풀 자격이 있는지, 대국으로 증명하세요.',
+   win:'신령님의 뜻입니다.',think:'…고요하네요.',clear:'자격이 있군요. 봉인을 풀어드리죠.',fail:'아직 때가 아닙니다.'},
+  {name:'스즈',img:'assets/chars/suzu.webp',role:'방울 수집가',hair:'twin',hairC:'#b388ff',eye:'#651fff',outfit:'#ede7f6',accent:'#ffd166',bg:['#311b5e','#150826'],pat:'dot',acc:'bell',mouth:'smile',skill:0.02,def:0.45,
+   intro:'내 방울 소리, 들려? 조각은 이기면 줄게!',
+   win:'딸랑~ 이겼다!',think:'딸랑딸랑…',clear:'졌어… 방울 하나 덤으로 줄게!',fail:'방울 소리, 아직 내 거야!'}]},
+{title:'전뇌 아케이드',ep:'픽셀 속의 챔피언',decor:'arcade',
+ theme:{bg:0x08031f,fog:0x160a40,a:0xff2ee6,b:0x00e5ff,c:0xccff00,floor:0x0d0630,pillar:0x1d0f52,table:0x150a40,amb:0x9d8cff,felt:[0x2a1470,0x1c0c52,0x10063a],petal:0x7df3ff,petalSize:0.15,petalSpeed:1.35,star:0xffb3f7},
+ intro:'네온과 픽셀로 가득한 전뇌 아케이드. 여섯 번째 조각은 최고 기록 달성자에게만 주어지는 트로피 안에 들어 있다.',
+ akari:'상대는 프로게이머들이에요! 빠른 판단과 정확한 패 읽기가 필요해요, 플레이어!',
+ clear:'신기록 달성! 여섯 번째 조각을 손에 넣었어요. 다음은 홍련 온천이에요!',
+ fail:'게임 오버… 하지만 코인은 무제한이에요. 다시 도전해요!',
+ chars:[
+  {name:'픽셀',img:'assets/chars/pixel.webp',role:'프로게이머',hair:'short',hairC:'#00e5ff',eye:'#00b8d9',outfit:'#12122e',accent:'#ccff00',bg:['#160a40','#07031a'],pat:'pixel',acc:'headphone',mouth:'smirk',skill:0.08,def:0.55,
+   intro:'내 프레임 단위 패 읽기를 따라올 수 있어?',
+   win:'GG. 내 승리야.',think:'입력 대기 중…',clear:'…인정. 트로피는 네 거야.',fail:'아직 연습이 필요해 보여.'},
+  {name:'유나',img:'assets/chars/yuna.webp',role:'리듬게임 챔피언',hair:'pony',hairC:'#ff2ee6',eye:'#aa00ff',outfit:'#2a0a3d',accent:'#00e5ff',bg:['#2e0a44','#12031f'],pat:'note',acc:'headphone',mouth:'open',skill:0.06,def:0.35,
+   intro:'리듬에 맞춰 버려 봐! 박자를 놓치면 끝이야!',
+   win:'풀 콤보!',think:'♪ 박자가 보여…',clear:'졌어! 내 리듬을 읽었구나!',fail:'박자 이탈! 다시 해 봐!'}]},
+{title:'홍련 온천',ep:'김 너머의 승부',decor:'onsen',
+ theme:{bg:0x1a050c,fog:0x380d1c,a:0xff5722,b:0xffb74d,c:0xffd54f,floor:0x260a12,pillar:0x3d1420,table:0x33101c,amb:0xffab91,felt:[0x571c26,0x40121c,0x2a0a12],petal:0xffa040,petalSize:0.17,petalSpeed:-0.75,star:0xffccbc},
+ intro:'붉은 단풍과 김이 어우러진 온천 마을. 일곱 번째 조각은 온천수 바닥에 가라앉아 있어, 주인과의 대국에서 이겨야 건져 올릴 수 있다.',
+ akari:'따뜻한 김에 방심하면 안 돼요! 아카네는 큰 패를 노리는 타입이에요.',
+ clear:'일곱 번째 조각을 건졌어요! 온천욕은 덤이에요. 다음은 장미 정원이에요!',
+ fail:'김에 가려 패가 안 보였죠…? 다시 도전해요, 플레이어!',
+ chars:[
+  {name:'아카네',img:'assets/chars/akane.webp',role:'온천 주인',hair:'bun',hairC:'#8e2a1e',eye:'#d84315',outfit:'#6d1b2e',accent:'#ffb74d',bg:['#380d1c','#1a050c'],pat:'petal',acc:'flower',mouth:'smile',skill:0.07,def:0.4,
+   intro:'온천처럼 뜨거운 승부를 보여줄게요.',
+   win:'뜨겁게 이겼어요.',think:'후후, 김이 좋네요.',clear:'어머, 졌네요. 조각은 건져 드릴게요.',fail:'아직 몸이 덜 풀렸나 봐요.'},
+  {name:'호타루',img:'assets/chars/hotaru.webp',role:'반딧불 안내인',hair:'bob',hairC:'#3e2723',eye:'#ffb300',outfit:'#263238',accent:'#ffee58',bg:['#1c2e1a','#0a1408'],pat:'dot',acc:'lanternpin',mouth:'smile',skill:0.05,def:0.6,
+   intro:'반딧불이 길을 비춰줄 거예요. 물론 제 패는 안 비춰요.',
+   win:'빛이 모였어요.',think:'반짝… 반짝…',clear:'빛이 당신에게 모였네요. 조각을 드려요.',fail:'빛을 따라 다시 오세요.'}]},
+{title:'장미 정원',ep:'가시와 향기의 왈츠',decor:'rose',
+ theme:{bg:0x1c0514,fog:0x380a26,a:0xff4081,b:0x69f0ae,c:0xffd166,floor:0x260a1c,pillar:0x401230,table:0x330d26,amb:0xffc4d6,felt:[0x4a1440,0x360d30,0x22081e],petal:0xff8fb3,petalSize:0.22,petalSpeed:0.7,star:0xffe3ee},
+ intro:'수천 송이 장미가 피어난 정원. 여덟 번째 조각은 가장 붉은 장미 아래 묻혀 있고, 정원사와 바이올리니스트가 그 자리를 지키고 있다.',
+ akari:'장미 향에 취하면 안 돼요! 비올라의 패는 음악처럼 패턴이 있어요.',
+ clear:'여덟 번째 조각 획득! 장미 한 송이도 받았어요. 다음은 별빛 천문대예요!',
+ fail:'가시에 찔렸네요… 다시 도전하면 꽃이 열릴 거예요!',
+ chars:[
+  {name:'로제',img:'assets/chars/rose.webp',role:'장미 정원사',hair:'long',hairC:'#a4133c',eye:'#c2185b',outfit:'#4a0e26',accent:'#ff8fb3',bg:['#380a26','#1a0512'],pat:'petal',acc:'flower',mouth:'smile',skill:0.08,def:0.65,
+   intro:'가장 붉은 장미 아래 조각이 있어요. 가시를 조심하세요.',
+   win:'꽃이 피었네요.',think:'향기가 짙어지네요…',clear:'꽃이 당신을 선택했어요. 조각을 드릴게요.',fail:'아직 꽃이 열리지 않았어요.'},
+  {name:'비올라',img:'assets/chars/viola.webp',role:'바이올리니스트',hair:'hime',hairC:'#4a2c14',eye:'#6d4c41',outfit:'#26324d',accent:'#ffd166',bg:['#1c2440','#0a0e1f'],pat:'note',acc:'ribbon',mouth:'flat',skill:0.09,def:0.7,
+   intro:'제 패는 악보와 같아요. 읽을 수 있겠어요?',
+   win:'피날레입니다.',think:'…다음 악장이 보여요.',clear:'앙코르를 부르고 싶네요. 조각은 당신 거예요.',fail:'연주가 아직 끝나지 않았어요.'}]},
+{title:'별빛 천문대',ep:'별이 가리키는 패',decor:'observatory',
+ theme:{bg:0x03081c,fog:0x0a1838,a:0x7c4dff,b:0x40c4ff,c:0xffd166,floor:0x08122e,pillar:0x14224f,table:0x0c173d,amb:0xa8bcff,felt:[0x16286b,0x0f1c52,0x081238],petal:0xcfd8ff,petalSize:0.16,petalSpeed:0.5,star:0xffffff},
+ intro:'언덕 위 천문대. 아홉 번째 조각은 망원경 렌즈 뒤에 숨겨져 있고, 별의 움직임으로 패를 읽는 두 사람이 기다리고 있다.',
+ akari:'절반 가까이 왔어요! 스텔라는 확률 계산의 달인이에요. 예상 밖의 패로 흔들어봐요!',
+ clear:'아홉 번째 조각 획득! 별자리 하나에 플레이어 이름이 붙었어요. 다음은 심해 카지노예요!',
+ fail:'별이 아직 안 보이나 봐요… 다시 도전해요!',
+ chars:[
+  {name:'스텔라',img:'assets/chars/stella.webp',role:'천문학자',hair:'long',hairC:'#5e35b1',eye:'#7c4dff',outfit:'#141b3d',accent:'#ffd166',bg:['#0a1838','#03081c'],pat:'star',acc:'starpin',mouth:'flat',skill:0.10,def:0.8,
+   intro:'당신의 승리 확률은… 대국으로 확인하죠.',
+   win:'계산대로예요.',think:'궤도를 계산 중…',clear:'확률을 뒤집었네요. 조각을 드릴게요.',fail:'별의 배치가 아직 아니에요.'},
+  {name:'호시',img:'assets/chars/hoshi.webp',role:'점성술사',hair:'twin',hairC:'#283593',eye:'#40c4ff',outfit:'#1a237e',accent:'#cfd8ff',bg:['#101c52','#050a26'],pat:'star',acc:'moonpin',mouth:'smile',skill:0.07,def:0.5,
+   intro:'오늘 당신의 운세는… 직접 확인해 봐요!',
+   win:'별이 말해줬어요!',think:'운세가 흔들려요…',clear:'운세가 바뀌었어요! 조각은 당신 거예요.',fail:'내일 다시 점쳐줄게요!'}]},
+{title:'심해 카지노',ep:'수심 300미터의 베팅',decor:'deepsea',
+ theme:{bg:0x02141a,fog:0x05303a,a:0x00e5a0,b:0x00b8d9,c:0xffd166,floor:0x04222b,pillar:0x083644,table:0x062b33,amb:0x8fe8d8,felt:[0x07584a,0x053f3d,0x032a2c],petal:0x9fffe0,petalSize:0.20,petalSpeed:-0.55,star:0xb2ffea},
+ intro:'바닷속 돔 안에 지어진 카지노. 열 번째 조각은 최고 베팅 테이블의 칩 더미 속에 섞여 있어, 딜러와 심해 가수를 파산시켜야 찾을 수 있다.',
+ akari:'여기부터는 진짜 승부예요! 마린은 플레이어 대기패를 귀신같이 피해요.',
+ clear:'절반 달성! 열 번째 조각을 찾았어요. 다음은 황금 사막이에요!',
+ fail:'칩이 다 떨어졌네요… 다시 도전해서 조각을 찾아요!',
+ chars:[
+  {name:'마린',img:'assets/chars/marin.webp',role:'심해 카지노 딜러',hair:'pony',hairC:'#00695c',eye:'#00bfa5',outfit:'#04222b',accent:'#ffd166',bg:['#05303a','#02141a'],pat:'wave',acc:'ribbon',mouth:'smirk',skill:0.11,def:0.9,
+   intro:'베팅은 소지금 전부. 각오됐어요?',
+   win:'하우스 승리입니다.',think:'칩 소리가 좋네요…',clear:'…하우스가 졌네요. 조각을 드리죠.',fail:'칩을 더 가져오세요.'},
+  {name:'펄',img:'assets/chars/pearl.webp',role:'심해 가수',hair:'long',hairC:'#b2ebf2',eye:'#00acc1',outfit:'#e0f7fa',accent:'#ff8fb3',bg:['#06404d','#02181f'],pat:'wave',acc:'shellpin',mouth:'open',skill:0.08,def:0.45,
+   intro:'제 노래에 취하면 패를 놓칠 거예요♪',
+   win:'노래처럼 이겼어요♪',think:'라라라…♪',clear:'앵콜이에요! 조각은 당신 거예요♪',fail:'다음 곡에서 만나요♪'}]},
+{title:'황금 사막',ep:'신기루 너머의 오아시스',decor:'desert',
+ theme:{bg:0x1c1004,fog:0x3a2408,a:0xffb300,b:0xff7043,c:0xffe082,floor:0x2b1a08,pillar:0x45300f,table:0x38250c,amb:0xffd9a0,felt:[0x54401a,0x3f2e10,0x2a1e08],petal:0xffd98a,petalSize:0.16,petalSpeed:1.15,star:0xffe9c4},
+ intro:'황금빛 모래와 피라미드가 펼쳐진 사막. 열한 번째 조각은 오아시스 바닥에 가라앉아 있고, 탐험가와 카라반 상인이 그 물을 지키고 있다.',
+ akari:'뜨거운 태양 아래선 인내심이 중요해요! 사하라의 수비는 모래벽 같아요.',
+ clear:'열한 번째 조각 획득! 오아시스 물이 달아요. 다음은 시계탑 광장이에요!',
+ fail:'신기루였네요… 다시 도전해서 진짜 오아시스를 찾아요!',
+ chars:[
+  {name:'사하라',img:'assets/chars/sahara.webp',role:'사막 탐험가',hair:'pony',hairC:'#8d5a1d',eye:'#e65100',outfit:'#d7a860',accent:'#ff7043',bg:['#3a2408','#1c1004'],pat:'dot',acc:'cap',mouth:'smile',skill:0.10,def:0.8,
+   intro:'오아시스까지 온 것만으로 대단해요. 승부는 지금부터예요.',
+   win:'모래바람이 불었네요.',think:'…방향을 읽는 중이에요.',clear:'길을 찾았네요. 조각은 당신 거예요.',fail:'나침반을 다시 확인하세요.'},
+  {name:'카림',img:'assets/chars/karim.webp',role:'카라반 상인',hair:'short',hairC:'#212121',eye:'#ffb300',outfit:'#5d4037',accent:'#ffe082',bg:['#2e1c08','#140c03'],pat:'star',acc:'glasses',mouth:'smirk',skill:0.09,def:0.6,
+   intro:'조각 값은 부르는 게 값이지. 대국으로 흥정하자고.',
+   win:'좋은 거래였어.',think:'흠, 환율이…',clear:'손해지만 약속은 약속이야. 가져가.',fail:'아직 내 장사가 위야.'}]},
+{title:'시계탑 광장',ep:'멈춘 시간의 종소리',decor:'clock',
+ theme:{bg:0x120e24,fog:0x241c44,a:0xffc46b,b:0x8e9eef,c:0xff8fb3,floor:0x1a1433,pillar:0x2c2452,table:0x211a40,amb:0xd6ccff,felt:[0x2e2a5e,0x201c47,0x141033],petal:0xffe3b3,petalSize:0.15,petalSpeed:0.65,star:0xf2ecff},
+ intro:'거대한 시계탑이 내려다보는 광장. 열두 번째 조각은 시계탑 꼭대기 종 안에 걸려 있고, 종이 울리기 전에 승부를 끝내야 한다.',
+ akari:'토키는 상대 패 흐름을 시간처럼 읽어요. 패턴을 깨는 버림패가 중요해요!',
+ clear:'종소리와 함께 열두 번째 조각 획득! 다음은 설원 성채예요!',
+ fail:'시간이 멈춘 것 같아요… 다시 도전해요, 플레이어!',
+ chars:[
+  {name:'토키',img:'assets/chars/toki.webp',role:'시계공',hair:'bob',hairC:'#5d4037',eye:'#8d6e63',outfit:'#37474f',accent:'#ffc46b',bg:['#241c44','#0e0a1f'],pat:'gear',acc:'glasses',mouth:'flat',skill:0.12,def:0.85,
+   intro:'당신의 버림패 리듬, 이미 읽었어요.',
+   win:'정각입니다.',think:'째깍… 째깍…',clear:'제 시계가 틀렸네요. 조각을 드릴게요.',fail:'시간을 더 들여 오세요.'},
+  {name:'미라이',img:'assets/chars/mirai.webp',role:'시간 여행자',hair:'twin',hairC:'#8e9eef',eye:'#5c6bc0',outfit:'#283593',accent:'#ff8fb3',bg:['#1c2452','#0a0e26'],pat:'star',acc:'starpin',mouth:'open',skill:0.09,def:0.5,
+   intro:'미래에서 왔어요! …결과는 말 안 할게요.',
+   win:'미래가 맞았어요!',think:'어느 시간선이지…?',clear:'미래가 바뀌었어요! 조각은 당신 거예요!',fail:'다른 시간선에서 만나요!'}]},
+{title:'설원 성채',ep:'얼음벽 너머의 기사',decor:'snow',
+ theme:{bg:0x0a1830,fog:0x1e3a5f,a:0x81d4fa,b:0xe1f5fe,c:0xffb3d4,floor:0x12263f,pillar:0x1e3a5c,table:0x16293f,amb:0xc4e2ff,felt:[0x1d4a6b,0x153654,0x0c2438],petal:0xffffff,petalSize:0.26,petalSpeed:0.45,star:0xe8f6ff},
+ intro:'눈 덮인 성채의 얼음벽 안쪽. 열세 번째 조각은 얼음 속에 봉인되어 있고, 설원 기사와 얼음 마법사가 문을 지키고 있다.',
+ akari:'추워도 손은 떨면 안 돼요! 유키는 정공법, 세츠나는 수비의 달인이에요.',
+ clear:'얼음이 녹고 열세 번째 조각이 나왔어요! 다음은 화산 용암 동굴이에요!',
+ fail:'얼음벽이 아직 두꺼워요… 다시 도전해요!',
+ chars:[
+  {name:'유키',img:'assets/chars/yuki.webp',role:'설원 기사',hair:'long',hairC:'#eceff1',eye:'#4fc3f7',outfit:'#31597e',accent:'#e1f5fe',bg:['#1e3a5f','#0a1830'],pat:'snow',acc:'ribbon',mouth:'flat',skill:0.12,def:0.7,
+   intro:'기사로서 정정당당히 겨루겠습니다.',
+   win:'승리는 제 검에.',think:'…호흡을 가다듬는 중.',clear:'훌륭한 승부였습니다. 조각을 맡기겠습니다.',fail:'수련을 쌓고 다시 오십시오.'},
+  {name:'세츠나',img:'assets/chars/setsuna.webp',role:'얼음 마법사',hair:'hime',hairC:'#81d4fa',eye:'#0288d1',outfit:'#e1f5fe',accent:'#81d4fa',bg:['#16365c','#081426'],pat:'snow',acc:'starpin',mouth:'smirk',skill:0.13,def:0.95,
+   intro:'당신의 대기패, 얼음처럼 투명하게 보여요.',
+   win:'얼어붙으셨네요.',think:'후후, 차갑네요…',clear:'얼음이 녹았어요… 조각은 당신 거예요.',fail:'아직 얼음벽을 넘지 못했네요.'}]},
+{title:'화산 용암 동굴',ep:'불꽃 대장간의 시련',decor:'volcano',
+ theme:{bg:0x180402,fog:0x330a04,a:0xff3d00,b:0xff9100,c:0xffd54f,floor:0x260806,pillar:0x401008,table:0x330d06,amb:0xffb59d,felt:[0x571f10,0x40150a,0x2a0d05],petal:0xffab40,petalSize:0.16,petalSpeed:-0.9,star:0xffd9c4},
+ intro:'용암이 흐르는 동굴 속 대장간. 열네 번째 조각은 용광로 위에 걸려 있어, 대장장이와 불꽃 무희를 이겨야 안전하게 꺼낼 수 있다.',
+ akari:'뜨거워요! 카엔은 역만을 노리는 과감한 타입, 방심하면 한 방에 파산해요!',
+ clear:'열네 번째 조각을 꺼냈어요! 다음은 하늘섬 정거장이에요!',
+ fail:'불꽃에 데였네요… 다시 도전해요, 플레이어!',
+ chars:[
+  {name:'카엔',img:'assets/chars/kaen.webp',role:'용암 대장장이',hair:'pony',hairC:'#bf360c',eye:'#ff5722',outfit:'#3e2723',accent:'#ff9100',bg:['#330a04','#160302'],pat:'dot',acc:'headband',mouth:'open',skill:0.13,def:0.35,
+   intro:'내 패는 쇠처럼 뜨겁게 달궈져 있어!',
+   win:'완성이다!',think:'불 조절 중…',clear:'졌다! 조각은 식혀서 줄게!',fail:'아직 덜 달궈졌어!'},
+  {name:'히바나',img:'assets/chars/hibana.webp',role:'불꽃 무희',hair:'twin',hairC:'#ff7043',eye:'#e64a19',outfit:'#6d1b1b',accent:'#ffd54f',bg:['#401008','#1c0502'],pat:'star',acc:'flower',mouth:'smile',skill:0.11,def:0.55,
+   intro:'불꽃 춤에 맞춰 버려 봐요♪',
+   win:'불꽃이 피었어요!',think:'반짝… 타올라요…',clear:'춤이 끝났네요. 조각은 당신 거예요.',fail:'불꽃은 아직 제 거예요!'}]},
+{title:'하늘섬 정거장',ep:'구름 위의 출발 신호',decor:'skyisland',
+ theme:{bg:0x0a1e3d,fog:0x16365c,a:0x7df3ff,b:0xffb3d4,c:0xffe082,floor:0x102a4d,pillar:0x1c4066,table:0x143354,amb:0xc4e8ff,felt:[0x14507e,0x0d3a5e,0x07263f],petal:0xffffff,petalSize:0.24,petalSpeed:0.8,star:0xe8f8ff},
+ intro:'구름 위에 떠 있는 하늘섬 정거장. 열다섯 번째 조각은 다음 비행선의 화물칸에 실려 있어, 비행사와 구름 우체부가 출발 전에 승부를 제안한다.',
+ akari:'하늘 위 승부예요! 소라는 속공, 쿠모는 느긋한 수비… 두 스타일 모두 조심해요.',
+ clear:'열다섯 번째 조각 획득! 비행선이 경적을 울렸어요. 다음은 네온 시티예요!',
+ fail:'비행선이 아직 안 떠났어요. 다시 도전해요!',
+ chars:[
+  {name:'소라',img:'assets/chars/sora.webp',role:'비행사',hair:'short',hairC:'#4fc3f7',eye:'#0288d1',outfit:'#e3f2fd',accent:'#ff8fb3',bg:['#16365c','#0a1e3d'],pat:'wave',acc:'cap',mouth:'open',skill:0.13,def:0.4,
+   intro:'하늘에선 빠른 패가 이겨!',
+   win:'이륙 성공!',think:'바람이 좋아…',clear:'졌어! 조각은 네 비행에 맡길게!',fail:'아직 활주로에 있어!'},
+  {name:'쿠모',img:'assets/chars/kumo.webp',role:'구름 우체부',hair:'bob',hairC:'#f5f5f5',eye:'#90a4ae',outfit:'#eceff1',accent:'#7df3ff',bg:['#24466e','#0e2038'],pat:'dot',acc:'ribbon',mouth:'smile',skill:0.11,def:0.85,
+   intro:'조각 배달은… 이기면 해드릴게요. 천천히요.',
+   win:'배달 완료예요.',think:'구름이 흘러가네요…',clear:'배달해드릴게요. 조각, 여기 있어요.',fail:'다음 배달 때 만나요.'}]},
+{title:'네온 시티 루프탑',ep:'밤하늘 아래의 해킹',decor:'city',
+ theme:{bg:0x05051a,fog:0x101033,a:0x00e5ff,b:0xff2e88,c:0xccff00,floor:0x0a0a26,pillar:0x16163d,table:0x0e0e30,amb:0xa8b8ff,felt:[0x1c1c52,0x12123d,0x0a0a26],petal:0x7df3ff,petalSize:0.14,petalSpeed:1.1,star:0xd6e8ff},
+ intro:'네온 빌딩이 빛나는 도시의 옥상. 열여섯 번째 조각은 전광판 서버에 암호화되어 있고, 해커와 야경 사진가가 암호 키를 나눠 갖고 있다.',
+ akari:'레이는 플레이어 버림패를 전부 기록해요. 같은 패턴을 반복하면 읽혀요!',
+ clear:'암호 해제! 열여섯 번째 조각 획득. 다음은 고서 도서관이에요!',
+ fail:'접속 실패… 다시 도전해요, 플레이어!',
+ chars:[
+  {name:'레이',img:'assets/chars/rei.webp',role:'해커',hair:'bob',hairC:'#12122e',eye:'#00e5ff',outfit:'#0a0a26',accent:'#ccff00',bg:['#101033','#05051a'],pat:'pixel',acc:'headphone',mouth:'smirk',skill:0.15,def:0.95,
+   intro:'당신 버림패 패턴, 이미 분석 끝났어.',
+   win:'해킹 성공.',think:'로그 분석 중…',clear:'…방화벽이 뚫렸네. 키는 네 거야.',fail:'보안이 아직 단단해.'},
+  {name:'노아',img:'assets/chars/noa.webp',role:'야경 사진가',hair:'pony',hairC:'#37474f',eye:'#ff2e88',outfit:'#263238',accent:'#00e5ff',bg:['#16163d','#07071c'],pat:'star',acc:'cap',mouth:'smile',skill:0.12,def:0.6,
+   intro:'최고의 순간을 찍어줄게. 물론 내 승리의 순간을.',
+   win:'셔터 찬스!',think:'구도가 보여…',clear:'좋은 사진이 찍혔어. 조각은 네 거야.',fail:'아직 결정적 순간이 아니야.'}]},
+{title:'고서 도서관',ep:'천 년의 기록과 패',decor:'library',
+ theme:{bg:0x140e04,fog:0x2a1e08,a:0xffc46b,b:0x8bc34a,c:0xff8fb3,floor:0x1f1608,pillar:0x33240e,table:0x281c0a,amb:0xffe0b3,felt:[0x3d2e12,0x2c200c,0x1c1406],petal:0xffd98a,petalSize:0.15,petalSpeed:0.4,star:0xfff2d6},
+ intro:'천 년 된 고서가 잠든 도서관. 열일곱 번째 조각은 금서 사이에 끼워져 있고, 사서와 기록자가 열람 자격을 대국으로 심사한다.',
+ akari:'시오리는 역대 대국 기록을 전부 외우고 있어요. 정석을 벗어난 패가 통할지도 몰라요!',
+ clear:'열일곱 번째 조각 획득! 기록에 플레이어 이름이 남았어요. 다음은 축제 야그라예요!',
+ fail:'열람 자격 심사 탈락… 다시 도전해요!',
+ chars:[
+  {name:'시오리',img:'assets/chars/shiori.webp',role:'고서 도서관 사서',hair:'hime',hairC:'#3e2723',eye:'#8bc34a',outfit:'#2e4020',accent:'#ffc46b',bg:['#2a1e08','#140e04'],pat:'leaf',acc:'glasses',mouth:'flat',skill:0.15,def:0.9,
+   intro:'역대 기록에 없는 패를 보여주세요.',
+   win:'기록대로입니다.',think:'…페이지를 넘기는 중.',clear:'새 기록이네요. 조각을 드릴게요.',fail:'기록을 더 읽고 오세요.'},
+  {name:'아오이',img:'assets/chars/aoi.webp',role:'기록자',hair:'long',hairC:'#1565c0',eye:'#42a5f5',outfit:'#102a4d',accent:'#ff8fb3',bg:['#12263f','#071426'],pat:'dot',acc:'ribbon',mouth:'smile',skill:0.13,def:0.65,
+   intro:'오늘 대국도 기록할게요. 승패까지 전부요.',
+   win:'기록 완료예요.',think:'메모 중이에요…',clear:'멋진 기록이 됐어요. 조각은 당신 거예요.',fail:'다음 페이지에서 만나요.'}]},
+{title:'축제 야그라',ep:'북소리와 불꽃의 밤',decor:'festival',
+ theme:{bg:0x1c060e,fog:0x380d1c,a:0xff5252,b:0xffd54f,c:0x69f0ae,floor:0x260a14,pillar:0x401220,table:0x330d1a,amb:0xffc4c4,felt:[0x571c2e,0x40121f,0x2a0a14],petal:0xffd54f,petalSize:0.20,petalSpeed:1.0,star:0xffe8d6},
+ intro:'북소리가 울리는 축제의 밤. 열여덟 번째 조각은 야그라 꼭대기 등불 안에 걸려 있고, 축제 진행자와 불꽃 장인이 마지막 불꽃 전에 승부를 건다.',
+ akari:'축제 분위기에 휩쓸리면 안 돼요! 하나비의 큰 패 한 방을 특히 조심해요.',
+ clear:'불꽃과 함께 열여덟 번째 조각 획득! 다음은 월궁이에요, 플레이어!',
+ fail:'축제는 아직 끝나지 않았어요. 다시 도전해요!',
+ chars:[
+  {name:'마츠리',img:'assets/chars/matsuri.webp',role:'축제 진행자',hair:'twin',hairC:'#d32f2f',eye:'#c62828',outfit:'#8e1414',accent:'#ffd54f',bg:['#380d1c','#1c060e'],pat:'dot',acc:'headband',mouth:'open',skill:0.14,def:0.5,
+   intro:'축제의 하이라이트는 우리 대국이야!',
+   win:'축제 대성공!',think:'북소리가 들려…',clear:'졌어! 등불 속 조각, 가져가!',fail:'축제는 계속돼! 다시 와!'},
+  {name:'하나비',img:'assets/chars/hanabi.webp',role:'불꽃 장인',hair:'pony',hairC:'#263238',eye:'#ff9100',outfit:'#1c2440',accent:'#ff5252',bg:['#141c33','#070b1a'],pat:'star',acc:'flower',mouth:'smile',skill:0.15,def:0.45,
+   intro:'마지막 불꽃처럼 큰 패를 보여줄게요.',
+   win:'팡! 터졌어요!',think:'도화선이 타들어가요…',clear:'멋진 불꽃이었어요. 조각은 당신 거예요.',fail:'다음 불꽃을 기대하세요.'}]},
+{title:'월궁',ep:'달토끼와 공주의 시험',decor:'moonpalace',
+ theme:{bg:0x0c0a2e,fog:0x1c184d,a:0xf5e6b8,b:0xb39dff,c:0xffb3d4,floor:0x141038,pillar:0x241c52,table:0x1a1440,amb:0xe6dcff,felt:[0x2a2470,0x1c1852,0x100c38],petal:0xfff3c4,petalSize:0.19,petalSpeed:0.5,star:0xffffff},
+ intro:'달 위에 지어진 월궁. 열아홉 번째 조각은 달의 공주가 보관하고 있고, 떡 찧는 토끼가 시험관으로 나선다. 최종전까지 단 한 걸음.',
+ akari:'카구야 공주는 거의 완벽한 패 읽기를 해요. 하지만 플레이어라면 할 수 있어요!',
+ clear:'열아홉 번째 조각 획득! 이제 마지막, 벚꽃 패전선 최종전이에요!',
+ fail:'달이 아직 멀어요… 다시 도전해요, 플레이어!',
+ chars:[
+  {name:'카구야',img:'assets/chars/kaguya.webp',role:'달의 공주',hair:'hime',hairC:'#eceff1',eye:'#b39dff',outfit:'#ede7f6',accent:'#f5e6b8',bg:['#1c184d','#0c0a2e'],pat:'star',acc:'crown',mouth:'flat',skill:0.17,def:1.0,
+   intro:'달에서 당신의 여정을 지켜봤어요. 마지막 시험을 치르죠.',
+   win:'달빛이 승부를 갈랐네요.',think:'…고요한 달밤이네요.',clear:'훌륭해요. 조각과 함께 축복을 드릴게요.',fail:'달은 아직 당신을 기다려요.'},
+  {name:'모치',img:'assets/chars/mochi.webp',role:'떡 토끼',hair:'twin',hairC:'#f8bbd0',eye:'#ec407a',outfit:'#fff0f5',accent:'#b39dff',bg:['#2a1c52','#120a2e'],pat:'dot',acc:'bunnyears',mouth:'open',skill:0.13,def:0.6,
+   intro:'떡처럼 쫀득한 승부, 보여줄게요!',
+   win:'쿵덕쿵덕 이겼어요!',think:'쿵덕… 쿵덕…',clear:'졌어요! 떡이랑 조각 둘 다 드릴게요!',fail:'떡이 아직 덜 됐어요!'}]},
+{title:'벚꽃 패전선 최종전',ep:'봄의 패, 마지막 조각',decor:'final',
+ theme:{bg:0x16031c,fog:0x32083e,a:0xff1744,b:0xd500f9,c:0xffd166,floor:0x1e0626,pillar:0x330d42,table:0x2a0833,amb:0xf0a8ff,felt:[0x4a0f33,0x360a29,0x22061c],petal:0xff5c8a,petalSize:0.24,petalSpeed:1.1,star:0xffc4e0},
+ intro:'모든 조각이 모인 벚꽃 패전선의 중심. 마지막 조각은 수호자 사쿠라와, 아카리의 그림자인 카게아카리가 지키고 있다. 봄을 되찾는 최종 대국이다.',
+ akari:'플레이어, 여기까지 왔어요…! 제 그림자까지 상대해야 하지만, 봄은 반드시 돌아와요!',
+ clear:'봄의 패가 완성됐어요!! 벚꽃 패전선에 봄이 돌아왔어요, 플레이어! 정말 고마워요♪',
+ fail:'그림자가 아직 짙어요… 하지만 봄은 포기하지 않아요. 다시 도전해요!',
+ chars:[
+  {name:'사쿠라',img:'assets/chars/sakura.webp',role:'패전선의 수호자',hair:'long',hairC:'#ff8fb3',eye:'#d81b60',outfit:'#5e0a2e',accent:'#ffd166',bg:['#32083e','#16031c'],pat:'petal',acc:'flower',mouth:'flat',skill:0.18,def:1.0,
+   intro:'봄의 패를 완성할 자격, 여기서 증명하세요.',
+   win:'벚꽃이 흩날리네요.',think:'…꽃잎이 떨어져요.',clear:'봄이 돌아왔어요. 마지막 조각을 드릴게요.',fail:'아직 봄은 멀었어요.'},
+  {name:'카게아카리',img:'assets/chars/kageakari.webp',role:'아카리의 그림자',hair:'twin',hairC:'#2a0a33',eye:'#ff1744',outfit:'#16031c',accent:'#d500f9',bg:['#1c0526','#0a0112'],pat:'star',acc:'ribbon',mouth:'smirk',skill:0.16,def:0.85,
+   intro:'후후, 아카리의 안내만 믿고 여기까지 왔어? 그림자는 속일 수 없어.',
+   win:'그림자가 이겼어.',think:'후후후…',clear:'…빛이 이겼네. 봄은 네 거야.',fail:'그림자는 아직 여기 있어.'}]}
+];
+function stageData(n){return STAGES[clamp(n,1,20)-1]}
+/* 캐릭터 프로필 이미지: 전원 서브컬쳐 일러스트 파일을 쓰고,
+   혹시 이미지가 없는 캐릭터가 생기면 머리모양·색·장식으로 그린 초상화를 쓴다 */
+var portraitCache={};
+function portraitURI(ch){
+  if(ch.img)return ch.img;
+  if(portraitCache[ch.name])return portraitCache[ch.name];
+  var hair=ch.hairC,eye=ch.eye,outfit=ch.outfit,acc=ch.accent;
+  var bg1=ch.bg[0],bg2=ch.bg[1];
+  var pat='';
+  var seed=0;for(var i=0;i<ch.name.length;i++)seed+=ch.name.charCodeAt(i)*(i+3);
+  for(var k=0;k<26;k++){
+    var px=(seed*(k+7)*37)%240,py=(seed*(k+11)*53)%300,pr=2+(seed+k)%4;
+    if(ch.pat==='star')pat+='<path d="M'+px+' '+(py-pr*2)+' L'+(px+pr)+' '+py+' L'+px+' '+(py+pr*2)+' L'+(px-pr)+' '+py+' Z" fill="'+acc+'" opacity="0.55"/>';
+    else if(ch.pat==='petal')pat+='<ellipse cx="'+px+'" cy="'+py+'" rx="'+(pr+3)+'" ry="'+pr+'" fill="'+acc+'" opacity="0.4" transform="rotate('+(k*37%180)+' '+px+' '+py+')"/>';
+    else if(ch.pat==='pixel')pat+='<rect x="'+px+'" y="'+py+'" width="'+(pr*2)+'" height="'+(pr*2)+'" fill="'+acc+'" opacity="0.4"/>';
+    else if(ch.pat==='snow')pat+='<circle cx="'+px+'" cy="'+py+'" r="'+pr+'" fill="#ffffff" opacity="0.75"/>';
+    else if(ch.pat==='wave')pat+='<path d="M'+(px-12)+' '+py+' q6 -7 12 0 q6 7 12 0" stroke="'+acc+'" stroke-width="2.4" fill="none" opacity="0.5"/>';
+    else if(ch.pat==='leaf')pat+='<ellipse cx="'+px+'" cy="'+py+'" rx="'+pr+'" ry="'+(pr+4)+'" fill="'+acc+'" opacity="0.4" transform="rotate('+(k*53%180)+' '+px+' '+py+')"/>';
+    else if(ch.pat==='note')pat+='<circle cx="'+px+'" cy="'+py+'" r="'+pr+'" fill="'+acc+'" opacity="0.55"/><rect x="'+(px+pr-1)+'" y="'+(py-pr*3)+'" width="2" height="'+(pr*3)+'" fill="'+acc+'" opacity="0.55"/>';
+    else if(ch.pat==='gear')pat+='<circle cx="'+px+'" cy="'+py+'" r="'+(pr+2)+'" fill="none" stroke="'+acc+'" stroke-width="2.4" opacity="0.45"/>';
+    else pat+='<circle cx="'+px+'" cy="'+py+'" r="'+pr+'" fill="'+acc+'" opacity="0.5"/>';
+  }
+  var backHair='';
+  if(ch.hair==='long'||ch.hair==='hime')
+    backHair='<path d="M52 292 L58 118 Q60 34 120 30 Q180 34 182 118 L188 292 L150 292 L146 150 L94 150 L90 292 Z" fill="'+hair+'"/>';
+  else if(ch.hair==='twin')
+    backHair='<ellipse cx="34" cy="176" rx="30" ry="96" fill="'+hair+'"/><ellipse cx="206" cy="176" rx="30" ry="96" fill="'+hair+'"/><circle cx="52" cy="86" r="17" fill="'+acc+'"/><circle cx="188" cy="86" r="17" fill="'+acc+'"/>';
+  else if(ch.hair==='pony')
+    backHair='<path d="M168 62 Q228 96 214 220 Q208 268 182 292 Q196 190 158 96 Z" fill="'+hair+'"/>';
+  else if(ch.hair==='bob')
+    backHair='<path d="M54 208 Q44 40 120 34 Q196 40 186 208 L148 208 L146 130 L94 130 L92 208 Z" fill="'+hair+'"/>';
+  else if(ch.hair==='bun')
+    backHair='<circle cx="120" cy="34" r="27" fill="'+hair+'"/><circle cx="120" cy="34" r="10" fill="'+acc+'"/>';
+  var fringe='<path d="M64 122 Q58 44 120 40 Q182 44 176 122 Q158 84 138 96 Q128 74 112 94 Q88 78 64 122 Z" fill="'+hair+'"/>';
+  if(ch.hair==='short')
+    fringe='<path d="M62 108 Q66 38 124 36 Q184 40 178 104 L158 76 L146 100 L128 70 L110 98 L92 72 L78 102 Z" fill="'+hair+'"/>';
+  if(ch.hair==='hime')
+    fringe='<path d="M62 118 Q60 42 120 40 Q180 42 178 118 L164 118 Q162 84 120 82 Q78 84 76 118 Z" fill="'+hair+'"/><rect x="56" y="108" width="18" height="120" rx="8" fill="'+hair+'"/><rect x="166" y="108" width="18" height="120" rx="8" fill="'+hair+'"/>';
+  var mouth=ch.mouth==='open'
+    ?'<ellipse cx="120" cy="176" rx="10" ry="8" fill="#a63d50"/><ellipse cx="120" cy="180" rx="6" ry="3.4" fill="#ff9db0"/>'
+    :ch.mouth==='smirk'
+    ?'<path d="M108 174 Q124 182 136 170" stroke="#a63d50" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    :ch.mouth==='flat'
+    ?'<path d="M110 176 L130 176" stroke="#a63d50" stroke-width="4" stroke-linecap="round"/>'
+    :'<path d="M106 170 Q120 184 134 170" stroke="#a63d50" stroke-width="4.4" fill="none" stroke-linecap="round"/>';
+  var accessory='';
+  if(ch.acc==='catears'||ch.acc==='bunnyears'){
+    var earH=ch.acc==='bunnyears'?64:34;
+    accessory='<path d="M72 62 L60 '+(62-earH)+' L102 44 Z" fill="'+hair+'"/><path d="M168 62 L180 '+(62-earH)+' L138 44 Z" fill="'+hair+'"/>'+
+      '<path d="M74 52 L68 '+(56-earH*0.55)+' L92 44 Z" fill="'+acc+'"/><path d="M166 52 L172 '+(56-earH*0.55)+' L148 44 Z" fill="'+acc+'"/>';
+  }else if(ch.acc==='ribbon')
+    accessory='<path d="M120 44 L84 24 Q76 48 92 58 Z M120 44 L156 24 Q164 48 148 58 Z" fill="'+acc+'"/><circle cx="120" cy="46" r="10" fill="'+acc+'"/>';
+  else if(ch.acc==='flower')
+    accessory='<g transform="translate(172 74)"><circle cx="0" cy="-13" r="10" fill="'+acc+'"/><circle cx="12" cy="0" r="10" fill="'+acc+'"/><circle cx="0" cy="13" r="10" fill="'+acc+'"/><circle cx="-12" cy="0" r="10" fill="'+acc+'"/><circle cx="0" cy="0" r="8" fill="#ffd166"/></g>';
+  else if(ch.acc==='cap')
+    accessory='<path d="M64 76 Q70 30 120 30 Q170 30 176 76 Z" fill="'+acc+'"/><ellipse cx="120" cy="78" rx="76" ry="13" fill="'+acc+'"/>';
+  else if(ch.acc==='headphone')
+    accessory='<path d="M58 128 Q56 44 120 42 Q184 44 182 128" stroke="'+acc+'" stroke-width="11" fill="none"/><rect x="44" y="116" width="26" height="46" rx="11" fill="'+acc+'"/><rect x="170" y="116" width="26" height="46" rx="11" fill="'+acc+'"/>';
+  else if(ch.acc==='glasses')
+    accessory='<circle cx="92" cy="138" r="24" fill="rgba(255,255,255,0.10)" stroke="'+acc+'" stroke-width="4.4"/><circle cx="148" cy="138" r="24" fill="rgba(255,255,255,0.10)" stroke="'+acc+'" stroke-width="4.4"/><path d="M116 136 L124 136" stroke="'+acc+'" stroke-width="4.4"/>';
+  else if(ch.acc==='crown')
+    accessory='<path d="M84 46 L92 14 L112 36 L120 8 L128 36 L148 14 L156 46 Z" fill="#ffd166" stroke="#c9971c" stroke-width="3"/><circle cx="120" cy="38" r="6" fill="'+acc+'"/>';
+  else if(ch.acc==='headband')
+    accessory='<path d="M60 92 Q120 58 180 92 L180 112 Q120 80 60 112 Z" fill="'+acc+'"/><circle cx="120" cy="88" r="11" fill="#ffffff"/>';
+  else if(ch.acc==='bell')
+    accessory='<path d="M92 214 Q120 230 148 214" stroke="'+acc+'" stroke-width="5" fill="none"/><circle cx="120" cy="230" r="12" fill="#ffd166"/><circle cx="120" cy="234" r="3.4" fill="#8a6410"/>';
+  else if(ch.acc==='starpin'||ch.acc==='moonpin'||ch.acc==='shellpin'||ch.acc==='lanternpin')
+    accessory='<circle cx="174" cy="80" r="15" fill="'+acc+'"/><circle cx="174" cy="80" r="6.5" fill="#ffffff" opacity="0.85"/>';
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300">'+
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0" stop-color="'+bg1+'"/><stop offset="1" stop-color="'+bg2+'"/></linearGradient></defs>'+
+    '<rect width="240" height="300" fill="url(#g)"/>'+pat+backHair+
+    '<rect x="106" y="186" width="28" height="34" rx="10" fill="#ffd9c2"/>'+
+    '<path d="M38 300 Q48 228 96 214 L120 238 L144 214 Q192 228 202 300 Z" fill="'+outfit+'"/>'+
+    '<path d="M96 214 L120 244 L144 214 L132 208 L120 224 L108 208 Z" fill="#ffffff"/>'+
+    '<path d="M120 238 L106 262 L120 300 L134 262 Z" fill="'+acc+'"/>'+
+    '<circle cx="120" cy="256" r="6" fill="'+acc+'"/>'+
+    '<ellipse cx="62" cy="140" rx="11" ry="16" fill="#ffd9c2"/><ellipse cx="178" cy="140" rx="11" ry="16" fill="#ffd9c2"/>'+
+    '<ellipse cx="120" cy="134" rx="57" ry="64" fill="#ffe3cf"/>'+
+    '<ellipse cx="80" cy="162" rx="13" ry="7" fill="#ffb3c2" opacity="0.75"/>'+
+    '<ellipse cx="160" cy="162" rx="13" ry="7" fill="#ffb3c2" opacity="0.75"/>'+
+    '<path d="M74 118 Q92 110 108 117" stroke="'+hair+'" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+    '<path d="M132 117 Q148 110 166 118" stroke="'+hair+'" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+    '<ellipse cx="92" cy="140" rx="11" ry="15" fill="#ffffff"/>'+
+    '<ellipse cx="148" cy="140" rx="11" ry="15" fill="#ffffff"/>'+
+    '<ellipse cx="92" cy="142" rx="8" ry="12" fill="'+eye+'"/>'+
+    '<ellipse cx="148" cy="142" rx="8" ry="12" fill="'+eye+'"/>'+
+    '<ellipse cx="92" cy="144" rx="3.6" ry="6" fill="#1a1226"/>'+
+    '<ellipse cx="148" cy="144" rx="3.6" ry="6" fill="#1a1226"/>'+
+    '<circle cx="95" cy="136" r="3" fill="#ffffff"/><circle cx="151" cy="136" r="3" fill="#ffffff"/>'+
+    '<path d="M79 132 Q92 122 105 132" stroke="#2a1a2e" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+    '<path d="M135 132 Q148 122 161 132" stroke="#2a1a2e" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+    '<path d="M120 150 Q124 158 119 162" stroke="#e0a184" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+    mouth+fringe+accessory+'</svg>';
+  var uri='data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+  portraitCache[ch.name]=uri;
+  return uri;
+}
+function charColor(ch){return ch.color||ch.accent}
+function applyStageCharacters(){
+  var st=stageData(currentStage);
+  [1,2].forEach(function(seat){
+    var ch=st.chars[seat-1];
+    META[seat]={name:ch.name,avatar:ch.name.charAt(0),
+      color:'linear-gradient(145deg,'+charColor(ch)+','+charColor(ch)+')',
+      img:portraitURI(ch),cls:ch.cls||'',char:ch};
+  });
+}
+
 /* ================= 게임 상태 ================= */
 var players=[],dealer=0,roundNum=1;
 /* 전 라운드 결과: null(첫 라운드) | {kind:'win'|'lose'|'draw',winnerName,delta} */
@@ -2020,6 +2875,8 @@ function recordRoundOutcome(kind,winnerName,delta){
   else{winStreak=0;loseStreak=0}
 }
 function pickStartLine(){
+  if(!resumeGreeting&&!lastRoundOutcome&&roundNum===1)
+    return stageData(currentStage).akari;
   var pool;
   if(resumeGreeting){pool=LINES.akariResume;resumeGreeting=false}
   else if(!lastRoundOutcome)pool=LINES.akariStartFirst;
@@ -2042,48 +2899,18 @@ var gameGen=0,pendingNext=null,matchOver=false,stageResumeNote=false;
 var decisionResolve=null,ronResolve=null,lockTiles=false;
 var bubbleTimers={},naviTimer=null,cutinTimer=null;
 var START_SCORE=40;
-var MAX_STAGE=100,currentStage=1,finalShown=false,stageCleared=false;
-/* 10스테이지 단위 구역 테마: a/b/c=네온 3색, felt=테이블 펠트 그라데이션,
-   petal=날리는 파티클(색·크기·속도, 음수면 아래에서 위로), decor=구역 전용 장식 */
-var STAGE_ZONES=[
-  {name:'벚꽃 거리',bg:0x0d0a26,fog:0x1a1038,a:0xff4fa3,b:0x37e6ff,c:0xffd166,
-   floor:0x0b1230,pillar:0x1a2350,table:0x1b1440,amb:0x99aaff,
-   felt:[0x0e5f6d,0x094757,0x052f42],petal:0xffb3d4,petalSize:0.23,petalSpeed:1,star:0xbfe3ff},
-  {name:'네온 신사',bg:0x150526,fog:0x2a0a44,a:0xff3355,b:0xb388ff,c:0xffd166,
-   floor:0x180a33,pillar:0x2a1452,table:0x220a3d,amb:0xb39dff,
-   felt:[0x341263,0x240a47,0x16062e],petal:0xff8a9e,petalSize:0.21,petalSpeed:0.85,star:0xd9c6ff},
-  {name:'달빛 항구',bg:0x04101f,fog:0x0a2438,a:0x29b6f6,b:0xffe082,c:0x7df3ff,
-   floor:0x071a2e,pillar:0x0f2c47,table:0x0a2138,amb:0x90caf9,
-   felt:[0x0d4066,0x082e4d,0x041e33],petal:0xa8dcff,petalSize:0.17,petalSpeed:0.6,star:0xe3f2fd},
-  {name:'전뇌 아케이드',bg:0x08031f,fog:0x160a40,a:0xff2ee6,b:0x00e5ff,c:0xccff00,
-   floor:0x0d0630,pillar:0x1d0f52,table:0x150a40,amb:0x9d8cff,
-   felt:[0x2a1470,0x1c0c52,0x10063a],petal:0x7df3ff,petalSize:0.15,petalSpeed:1.35,star:0xffb3f7},
-  {name:'홍련 온천',bg:0x1a050c,fog:0x380d1c,a:0xff5722,b:0xffb74d,c:0xffd54f,
-   floor:0x260a12,pillar:0x3d1420,table:0x33101c,amb:0xffab91,
-   felt:[0x571c26,0x40121c,0x2a0a12],petal:0xffa040,petalSize:0.17,petalSpeed:-0.75,star:0xffccbc},
-  {name:'별빛 천문대',bg:0x03081c,fog:0x0a1838,a:0x7c4dff,b:0x40c4ff,c:0xffd166,
-   floor:0x08122e,pillar:0x14224f,table:0x0c173d,amb:0xa8bcff,
-   felt:[0x16286b,0x0f1c52,0x081238],petal:0xcfd8ff,petalSize:0.16,petalSpeed:0.5,star:0xffffff},
-  {name:'심해 카지노',bg:0x02141a,fog:0x05303a,a:0x00e5a0,b:0x00b8d9,c:0xffd166,
-   floor:0x04222b,pillar:0x083644,table:0x062b33,amb:0x8fe8d8,
-   felt:[0x07584a,0x053f3d,0x032a2c],petal:0x9fffe0,petalSize:0.20,petalSpeed:-0.55,star:0xb2ffea},
-  {name:'황금 사막',bg:0x1c1004,fog:0x3a2408,a:0xffb300,b:0xff7043,c:0xffe082,
-   floor:0x2b1a08,pillar:0x45300f,table:0x38250c,amb:0xffd9a0,
-   felt:[0x54401a,0x3f2e10,0x2a1e08],petal:0xffd98a,petalSize:0.16,petalSpeed:1.15,star:0xffe9c4},
-  {name:'설원 성채',bg:0x0a1830,fog:0x1e3a5f,a:0x81d4fa,b:0xe1f5fe,c:0xffb3d4,
-   floor:0x12263f,pillar:0x1e3a5c,table:0x16293f,amb:0xc4e2ff,
-   felt:[0x1d4a6b,0x153654,0x0c2438],petal:0xffffff,petalSize:0.26,petalSpeed:0.45,star:0xe8f6ff},
-  {name:'벚꽃 패전선 최종전',bg:0x16031c,fog:0x32083e,a:0xff1744,b:0xd500f9,c:0xffd166,
-   floor:0x1e0626,pillar:0x330d42,table:0x2a0833,amb:0xf0a8ff,
-   felt:[0x4a0f33,0x360a29,0x22061c],petal:0xff5c8a,petalSize:0.24,petalSpeed:1.1,star:0xffc4e0}
-];
+var MAX_STAGE=20,currentStage=1,finalShown=false,stageCleared=false;
+/* 스테이지 테마는 STAGES[n].theme, 배경 장식은 decorGroups[n-1]을 쓴다.
+   난이도: 스테이지가 오를수록 AI 실력이 단계적으로 오르고(1단계 0.16 → 20단계 1.0),
+   캐릭터별 실력 보정과 수비 성향이 더해진다. */
 function cssHex(n){return '#'+('000000'+n.toString(16)).slice(-6)}
 function stageConfig(n){
-  var zone=STAGE_ZONES[Math.floor((n-1)/10)];
+  var t=(n-1)/(MAX_STAGE-1);
   return{
-    stage:n,zone:zone,
-    aiSkill:0.25+0.75*(n-1)/(MAX_STAGE-1),
-    stars:1+Math.floor((n-1)/20)
+    stage:n,data:stageData(n),zone:stageData(n).theme,
+    aiSkill:0.16+0.84*Math.pow(t,1.12),
+    defense:t,
+    stars:1+Math.floor((n-1)/4)
   };
 }
 var SAVE_KEY='suzume3d-progress-v1';
@@ -2143,6 +2970,30 @@ function loadProgress(){
     var raw=window.localStorage.getItem(SAVE_KEY);
     if(!raw)return;
     var d=JSON.parse(raw);
+    if(d.v!==2){
+      /* 구 100스테이지 저장 마이그레이션: 진행 비율을 유지해 20스테이지로 압축한다.
+         스테이지·해금은 5개 단위로 올림, 클리어는 내림(100 클리어=20 클리어),
+         스테이지별 소지금은 같은 새 스테이지로 모이는 것 중 가장 높은 옛 스테이지 것을 남긴다. */
+      var mapStage=function(v){return clamp(Math.ceil((parseInt(v,10)||1)/5),1,MAX_STAGE)};
+      var oldCleared=clamp(parseInt(d.clearedUpTo,10)||0,0,100);
+      var mappedScores={},mappedBest={};
+      if(d.stageScores&&typeof d.stageScores==='object')
+        Object.keys(d.stageScores).sort(function(a,b){return a-b}).forEach(function(k){
+          var old=parseInt(k,10);
+          if(old>=1&&old<=100)mappedScores[mapStage(old)]=d.stageScores[k];
+        });
+      if(d.best&&typeof d.best==='object')
+        Object.keys(d.best).forEach(function(k){
+          var old=parseInt(k,10);
+          if(old>=1&&old<=100){
+            var nk=mapStage(old);
+            mappedBest[nk]=Math.max(mappedBest[nk]||0,Number(d.best[k])||0);
+          }
+        });
+      d={stage:mapStage(d.stage),unlocked:mapStage(d.unlocked),
+        clearedUpTo:oldCleared>=100?MAX_STAGE:Math.floor(oldCleared/5),
+        best:mappedBest,stageScores:mappedScores};
+    }
     progress.stage=clamp(parseInt(d.stage,10)||1,1,MAX_STAGE);
     progress.unlocked=clamp(parseInt(d.unlocked,10)||1,1,MAX_STAGE);
     progress.clearedUpTo=clamp(parseInt(d.clearedUpTo,10)||0,0,MAX_STAGE);
@@ -2151,24 +3002,24 @@ function loadProgress(){
     progress.unlocked=Math.max(progress.unlocked,progress.stage,
       Math.min(MAX_STAGE,progress.clearedUpTo+1));
     progress.resumed=progress.stage>1||progress.unlocked>1||progress.clearedUpTo>0;
+    if(d.v!==2)saveProgress(); /* 마이그레이션 결과를 v2로 확정해 다시 압축되지 않게 한다 */
   }catch(e){}
   currentStage=progress.stage;
 }
 function saveProgress(){
   try{
     window.localStorage.setItem(SAVE_KEY,JSON.stringify({
-      stage:progress.stage,unlocked:progress.unlocked,
+      v:2,stage:progress.stage,unlocked:progress.unlocked,
       clearedUpTo:progress.clearedUpTo,best:progress.best,
       stageScores:progress.stageScores
     }));
   }catch(e){}
 }
 loadProgress();
-var bannerZoneIdx=-1;
 function applyStageTheme(){
   var cfg=stageConfig(currentStage),z=cfg.zone;
   if(scene&&typeof applyZoneTheme3D==='function')
-    applyZoneTheme3D(z,Math.floor((currentStage-1)/10));
+    applyZoneTheme3D(z,currentStage-1);
   document.body.style.background=cssHex(z.bg);
   var fx=$('edgeFx');
   if(fx){
@@ -2183,76 +3034,132 @@ function applyStageTheme(){
       'radial-gradient(circle at 98% 98%,'+A+'47,transparent 36%)';
   }
 }
-/* 구역이 바뀔 때만 큰 배너로 확실히 알린다 (조명은 상시 점등, 깜빡임 없음) */
+/* 스테이지가 바뀔 때 챕터 배너로 확실히 알린다 (조명은 상시 점등, 깜빡임 없음) */
+var bannerStage=-1;
 function maybeShowZoneBanner(){
-  var idx=Math.floor((currentStage-1)/10);
-  if(idx===bannerZoneIdx)return;
-  bannerZoneIdx=idx;
-  var z=STAGE_ZONES[idx],bn=$('zoneBanner');
+  if(currentStage===bannerStage)return;
+  bannerStage=currentStage;
+  var st=stageData(currentStage),z=st.theme,bn=$('zoneBanner');
   bn.querySelector('.zbStage').textContent=
-    'STAGE '+(idx*10+1)+' – '+(idx*10+10);
+    'STAGE '+currentStage+' / '+MAX_STAGE+' · '+st.ep;
   var nm=bn.querySelector('.zbName');
-  nm.textContent=z.name;
+  nm.textContent=st.title;
   nm.style.textShadow='0 3px 18px #000,0 0 34px '+cssHex(z.a)+',0 0 70px '+cssHex(z.b);
   bn.querySelector('.zbLine').style.background=
     'linear-gradient(90deg,transparent,'+cssHex(z.a)+','+cssHex(z.c)+','+cssHex(z.b)+',transparent)';
   bn.classList.remove('show');void bn.offsetWidth;bn.classList.add('show');
 }
+function difficultyStars(n){
+  var stars=stageConfig(n).stars,out='';
+  for(var i=0;i<5;i++)out+=i<stars?'★':'☆';
+  return out;
+}
 function updateStageUI(){
-  var cfg=stageConfig(currentStage);
-  var stars='';
-  for(var i=0;i<5;i++)stars+=i<cfg.stars?'★':'☆';
+  var cfg=stageConfig(currentStage),st=cfg.data;
   var saved=stageStateFor(currentStage);
   var scoreLine=saved?
     '이어하기 소지금 · '+META[0].name+' '+saved.scores[0]+'점 · '+
     META[1].name+' '+saved.scores[1]+'점 · '+META[2].name+' '+saved.scores[2]+
     '점 · 라운드 '+saved.round:
-    '전원 소지금 40점';
-  $('stageInfo').innerHTML='<b>스테이지 '+currentStage+' / '+MAX_STAGE+'</b> · '+
-    cfg.zone.name+' · 난이도 '+stars+'<br>'+scoreLine+
-    (saved?'':' · 상대 파산 시 클리어')+
-    ' · 클리어 '+progress.clearedUpTo+'/'+MAX_STAGE;
+    '전원 소지금 40점 · 상대 파산 시 조각 획득';
+  $('stageInfo').innerHTML='<b>스테이지 '+currentStage+' / '+MAX_STAGE+' · '+st.title+'</b> '+
+    '「'+st.ep+'」 · 난이도 Lv.'+currentStage+' '+difficultyStars(currentStage)+'<br>'+
+    st.intro+'<br>'+scoreLine+' · 조각 '+progress.clearedUpTo+'/'+MAX_STAGE;
+  var cast=$('castRow');
+  if(cast)cast.innerHTML=[1,2].map(function(seat){
+    var ch=st.chars[seat-1];
+    return '<div class="castChip" style="border:1px solid '+charColor(ch)+
+      ';box-shadow:0 0 14px '+charColor(ch)+'88"><img src="'+portraitURI(ch)+
+      '" alt="'+ch.name+' 프로필" style="border:2px solid '+charColor(ch)+'"><span>'+
+      ch.name+'<small>'+ch.role+' · '+(seat===1?'우측 상대':'좌측 상대')+'</small></span></div>';
+  }).join('');
   $('startBtn').textContent='스테이지 '+currentStage+(saved?' 이어하기':' 시작');
   $('stageBtn').textContent='스테이지 '+currentStage;
 }
 function openStageSelect(){
   var wrap=$('stageGridWrap');wrap.innerHTML='';
-  $('stageSub').textContent='클리어한 스테이지 '+progress.clearedUpTo+' / '+MAX_STAGE+
-    ' · 열린 스테이지를 누르면 그 스테이지의 마지막 소지금부터 이어져요. 점수는 스테이지별로 따로 저장돼요.';
-  for(var z=0;z<10;z++){
-    var label=document.createElement('div');
-    label.className='zoneLabel';
-    label.style.color=cssHex(STAGE_ZONES[z].a);
-    label.innerHTML='<span style="display:inline-block;width:9px;height:9px;border-radius:50%;'+
-      'margin-right:7px;background:'+cssHex(STAGE_ZONES[z].a)+
-      ';box-shadow:0 0 9px '+cssHex(STAGE_ZONES[z].a)+',0 0 16px '+cssHex(STAGE_ZONES[z].b)+'"></span>'+
-      (z*10+1)+'–'+(z*10+10)+' · '+STAGE_ZONES[z].name;
-    wrap.appendChild(label);
-    var grid=document.createElement('div');grid.className='stageGrid';
-    for(var i=1;i<=10;i++){
-      (function(n){
-        var btn=document.createElement('button');
-        btn.className='stageBtn'+(n<=progress.clearedUpTo?' cleared':'')+
-          (n===currentStage?' current':'');
-        btn.innerHTML=n+(n<=progress.clearedUpTo?'<span class="ck">✓</span>':'');
-        btn.disabled=n>progress.unlocked;
-        var savedN=stageStateFor(n);
-        btn.title=savedN?'이어하기 소지금 · '+META[0].name+' '+savedN.scores[0]+
-          '점 · '+META[1].name+' '+savedN.scores[1]+'점 · '+META[2].name+' '+
-          savedN.scores[2]+'점':'';
-        btn.setAttribute('aria-label','스테이지 '+n+(btn.disabled?' 잠김':
-          (savedN?' 마지막 소지금부터 이어하기':' 시작')));
-        btn.addEventListener('click',function(){
-          resumeAudio();sndRiichi();
-          $('stageOverlay').classList.remove('show');
-          startMatch(n);
-        });
-        grid.appendChild(btn);
-      })(z*10+i);
-    }
-    wrap.appendChild(grid);
+  $('stageSub').textContent='모은 봄의 패 조각 '+progress.clearedUpTo+' / '+MAX_STAGE+
+    ' · 열린 챕터를 누르면 이야기가 시작되고, 그 스테이지의 마지막 소지금부터 이어져요. 점수는 스테이지별로 따로 저장돼요.';
+  var list=document.createElement('div');list.className='chapterList';
+  for(var n=1;n<=MAX_STAGE;n++){
+    (function(n){
+      var st=stageData(n),locked=n>progress.unlocked;
+      var btn=document.createElement('button');
+      btn.className='chapterBtn'+(n<=progress.clearedUpTo?' cleared':'')+
+        (n===currentStage?' current':'');
+      var savedN=stageStateFor(n);
+      btn.innerHTML='<span class="chNum">'+n+'</span>'+
+        '<span class="chFaces"><img src="'+portraitURI(st.chars[0])+'" alt="">'+
+        '<img src="'+portraitURI(st.chars[1])+'" alt=""></span>'+
+        '<span class="chBody"><span class="chTitle">'+st.title+
+        (n<=progress.clearedUpTo?' ✓':'')+(locked?' 🔒':'')+'</span>'+
+        '<span class="chSub" style="display:block">「'+st.ep+'」 · '+
+        st.chars[0].name+' · '+st.chars[1].name+
+        (savedN?' · 이어하기 '+savedN.scores[0]+'/'+savedN.scores[1]+'/'+savedN.scores[2]+'점':'')+
+        '</span></span>'+
+        '<span class="chMeta">난이도 Lv.'+n+'<br>'+difficultyStars(n)+'</span>';
+      btn.disabled=locked;
+      btn.setAttribute('aria-label','스테이지 '+n+' '+st.title+(locked?' 잠김':' 시작'));
+      btn.addEventListener('click',function(){
+        resumeAudio();sndRiichi();
+        $('stageOverlay').classList.remove('show');
+        openStory(n,function(){startMatch(n)});
+      });
+      list.appendChild(btn);
+    })(n);
   }
+  wrap.appendChild(list);
   $('stageOverlay').classList.add('show');
+}
+
+/* ================= 스토리 장면 ================= */
+var storyState=null;
+function openStory(n,onDone){
+  var st=stageData(n),z=st.theme;
+  var lines=[
+    {name:'아카리',face:'assets/akari.webp',color:'#ff4fa3',text:st.akari},
+    {name:st.chars[0].name+' · '+st.chars[0].role,face:portraitURI(st.chars[0]),
+     color:charColor(st.chars[0]),text:st.chars[0].intro},
+    {name:st.chars[1].name+' · '+st.chars[1].role,face:portraitURI(st.chars[1]),
+     color:charColor(st.chars[1]),text:st.chars[1].intro},
+    {name:'아카리',face:'assets/akari.webp',color:'#ff4fa3',
+     text:'상대 둘 중 한 명을 파산시키면 '+(n>=MAX_STAGE?'마지막 조각을 되찾고 봄의 패가 완성돼요!':
+       n+'번째 조각을 받을 수 있어요!')+' 난이도는 Lv.'+n+' '+difficultyStars(n)+', 준비됐죠, 플레이어?'}
+  ];
+  storyState={stage:n,lines:lines,idx:0,onDone:onDone};
+  $('storyChapter').textContent='CHAPTER '+n+' / '+MAX_STAGE;
+  $('storyChapter').style.color=cssHex(z.a);
+  $('storyTitle').textContent=st.title;
+  $('storyTitle').style.textShadow='0 2px 16px #000,0 0 30px '+cssHex(z.a);
+  $('storyEp').textContent='「'+st.ep+'」 · 난이도 Lv.'+n+' '+difficultyStars(n);
+  $('storyScene').textContent=st.intro;
+  $('storyCast').innerHTML=st.chars.map(function(ch,i){
+    return '<div class="storyChar" style="border-color:'+charColor(ch)+'">'+
+      '<img src="'+portraitURI(ch)+'" alt="'+ch.name+' 프로필"><div><b>'+ch.name+'</b>'+
+      '<small>'+ch.role+'<br>'+(i===0?'우측 상대':'좌측 상대')+'</small></div></div>';
+  }).join('');
+  $('storySkip').textContent=onDone?'건너뛰고 대국 시작':'닫기';
+  renderStoryLine();
+  $('storyOverlay').classList.add('show');
+}
+function renderStoryLine(){
+  if(!storyState)return;
+  var line=storyState.lines[storyState.idx];
+  $('storyFace').src=line.face;
+  $('storySpeaker').textContent=line.name;
+  $('storySpeaker').style.color=line.color;
+  $('storyText').textContent=line.text;
+  $('storyDots').innerHTML=storyState.lines.map(function(_,i){
+    return '<span class="'+(i===storyState.idx?'on':'')+'"></span>';
+  }).join('');
+  $('storyNext').textContent=storyState.idx>=storyState.lines.length-1
+    ?(storyState.onDone?'대국 시작!':'닫기'):'다음 대사';
+}
+function closeStory(start){
+  var done=storyState&&storyState.onDone;
+  storyState=null;
+  $('storyOverlay').classList.remove('show');
+  if(start&&done)done();
 }
 
 function newPlayer(seat,score){
@@ -2265,8 +3172,10 @@ function buildPlates(){
   for(var s=0;s<3;s++){
     var el=$('plate'+s);
     var av=META[s].img
-      ?'<span class="avatar avatarImg '+META[s].cls+'"><img src="'+META[s].img+
-       '" alt="'+META[s].name+' 프로필"></span>'
+      ?'<span class="avatar avatarImg '+(META[s].cls||'')+'"'+
+       (META[s].char?' style="border-color:'+charColor(META[s].char)+
+        ';box-shadow:0 0 16px '+charColor(META[s].char)+'cc"':'')+
+       '><img src="'+META[s].img+'" alt="'+META[s].name+' 프로필"></span>'
       :'<span class="avatar" style="background:'+META[s].color+'">'+META[s].avatar+'</span>';
     el.innerHTML=
       '<div class="who">'+av+'<div class="whoText">'+
@@ -2288,7 +3197,7 @@ function renderHUD(){
     ' (도라: '+typeName(doraType)+')';
   $('dealerLabel').textContent='선: '+players[dealer].name+(dealer===0?' (+2점)':'');
   var zl=$('zoneLabel');
-  if(zl){var zn=stageConfig(currentStage).zone;zl.textContent=zn.name;
+  if(zl){var zn=stageConfig(currentStage).zone;zl.textContent=stageData(currentStage).title;
     zl.style.color=cssHex(zn.a);zl.style.fontWeight='900'}
   players.forEach(function(p,s){
     $('score'+s).textContent=p.score.toLocaleString()+'점';
@@ -2419,6 +3328,7 @@ function startMatch(stage){
   progress.stage=currentStage;
   progress.unlocked=Math.max(progress.unlocked,currentStage);
   saveProgress();
+  applyStageCharacters();buildPlates();
   finalShown=false;stageCleared=false;
   $('againBtn').textContent='다시하기';
   /* 재시작·다시하기·스테이지 이동 모두 그 스테이지의 마지막 소지금부터 이어진다.
@@ -2514,10 +3424,18 @@ async function takeTurn(seat,gen){
       return{win:true,winner:seat,tsumo:true,winTile:tile,ev:ev};
     }
     setMessage(p.name+'의 차례…');
-    if(Math.random()<0.16)bubbleSay(seat,rand(LINES.oppThink),1300);
+    if(Math.random()<0.16)bubbleSay(seat,META[seat].char?META[seat].char.think:rand(LINES.oppThink),1300);
     await sleep(620+Math.random()*380);assertGen(gen);
-    discardIndex=chooseDiscardIndex(p.hand,doraType,isDealerSeat(seat),
-      Math.min(1,stageConfig(currentStage).aiSkill+(seat===1?0.05:0)));
+    var cfg=stageConfig(currentStage),ch=META[seat].char;
+    var skill=clamp(cfg.aiSkill+(ch?ch.skill:0)+(seat===1?0.02:0),0.05,1);
+    var defense=null;
+    if(players[0].hand.length===5){
+      var pw=waitsInfo(players[0].hand,doraType,dealer===0);
+      if(pw.win.length)defense={
+        types:pw.win.map(function(x){return x.tile.t}),
+        weight:cfg.defense*(ch?ch.def:0.5)};
+    }
+    discardIndex=chooseDiscardIndex(p.hand,doraType,isDealerSeat(seat),skill,defense);
   }else{
     window.__playerTurnActive=true;lockTiles=false;hintedIndex=-1;
     renderHandHTML();updateShantenChip();
@@ -2590,7 +3508,7 @@ async function processDiscard(seat,index,gen){
     if(!ev||!ev.canWin)continue;
     if(j!==0){
       await sleep(520);assertGen(gen);
-      bubbleSay(j,rand(LINES.oppWin[j]),3200);
+      bubbleSay(j,META[j].char?META[j].char.win:rand(LINES.oppWin[j]),3200);
       return{win:true,winner:j,tsumo:false,ronFrom:seat,winTile:tile,ev:ev};
     }
     setMessage(tileName(tile)+'! 론 '+ev.total+'점 할 수 있어요!');
@@ -2664,6 +3582,7 @@ async function endWin(result,gen){
   }
   assertGen(gen);
   renderAll();
+  $('resultStory').innerHTML='';
   $('resultTitle').innerHTML=(META[result.winner].img
       ?'<img class="resultAvatar" src="'+META[result.winner].img+'" alt="'+winner.name+' 프로필">':'')+
     winner.name+' <span>'+(result.tsumo?'쯔모':'론')+'</span>'+
@@ -2717,6 +3636,7 @@ async function endRyuukyoku(gen){
   burst(new THREE.Vector3(0,1,0),0x7df3ff,60,3,0.22);
   await sleep(1100);assertGen(gen);
   renderAll();
+  $('resultStory').innerHTML='';
   $('resultTitle').innerHTML='유국 <span>流局</span>';
   var sorted=players[0].hand.slice();sortHand(sorted);
   $('resultHand').innerHTML=sorted.map(function(tile){
@@ -2751,18 +3671,32 @@ function showFinalResult(){
     return '<div class="yakuRow"><span>'+(i+1)+'위 '+p.name+'</span><b>'+
       p.score.toLocaleString()+'점</b></div>';
   }).join('');
+  var st=stageData(currentStage);
   $('resultScore').textContent=stageCleared?
     (currentStage>=MAX_STAGE?
-      '플레이어, 100스테이지 전부 클리어! 벚꽃 패전선의 챔피언이에요!':
-      '플레이어, '+bankruptOpp.name+'를 파산시켰어요! 다음 스테이지로 넘어가요♪'):
+      '플레이어, 봄의 패 완성! 벚꽃 패전선에 봄이 돌아왔어요!':
+      '플레이어, '+bankruptOpp.name+'를 파산시켰어요! '+currentStage+'번째 조각을 되찾았어요♪'):
     '플레이어가 파산했어요… 소지금 40점으로 다시 도전해요!';
-  $('resultScores').innerHTML='클리어한 스테이지 <b>'+progress.clearedUpTo+
+  var storyLines=stageCleared?[
+    {ch:st.chars[0],text:st.chars[0].clear},
+    {ch:st.chars[1],text:st.chars[1].clear},
+    {ch:null,text:st.clear}
+  ]:[
+    {ch:st.chars[0],text:st.chars[0].fail},
+    {ch:null,text:st.fail}
+  ];
+  $('resultStory').innerHTML=storyLines.map(function(l){
+    return '<div class="resultLine"><img src="'+
+      (l.ch?portraitURI(l.ch):'assets/akari.webp')+'" alt=""><div><b>'+
+      (l.ch?l.ch.name:'아카리')+'</b><span>'+l.text+'</span></div></div>';
+  }).join('');
+  $('resultScores').innerHTML='모은 봄의 패 조각 <b>'+progress.clearedUpTo+
     ' / '+MAX_STAGE+'</b> · 진행 상황이 저장됐어요';
   $('nextBtn').textContent=stageCleared?
     (currentStage>=MAX_STAGE?'스테이지 선택':'다음 스테이지로'):'스테이지 재도전';
   $('againBtn').textContent='스테이지 선택';
   pendingNext=null;
-  naviSay(stageCleared?'클리어예요!! 오늘 밤은 축제예요♪':
+  naviSay(stageCleared?st.clear:
     '수고했어요, 플레이어. 이 스테이지, 다시 도전해요!',5000);
   updateStageUI();
   if(stageCleared){
@@ -2801,6 +3735,7 @@ function demoSetup(){
   renderAll();
   setTurnPlate(0);
 }
+applyStageCharacters();
 buildPlates();
 initThree();
 demoSetup();
@@ -2812,7 +3747,13 @@ if(progress.resumed){
   startMatch(progress.stage);
 }
 
-$('startBtn').addEventListener('click',function(){resumeAudio();sndRiichi();startMatch(currentStage)});
+$('startBtn').addEventListener('click',function(){resumeAudio();sndRiichi();openStory(currentStage,function(){startMatch(currentStage)})});
+$('storyBtn').addEventListener('click',function(){resumeAudio();sndClick();openStory(currentStage,null)});
+$('storyNext').addEventListener('click',function(){resumeAudio();sndClick();
+  if(!storyState)return;
+  if(storyState.idx>=storyState.lines.length-1){closeStory(true);return}
+  storyState.idx++;renderStoryLine()});
+$('storySkip').addEventListener('click',function(){sndClick();closeStory(true)});
 $('stageBtn').addEventListener('click',function(){resumeAudio();sndClick();openStageSelect()});
 $('stageBtn2').addEventListener('click',function(){resumeAudio();sndClick();openStageSelect()});
 $('stageClose').addEventListener('click',function(){sndClick();$('stageOverlay').classList.remove('show')});
@@ -2827,7 +3768,7 @@ $('restartBtn').addEventListener('click',function(){resumeAudio();sndClick();sta
 $('soundBtn').addEventListener('click',function(){
   soundOn=!soundOn;
   $('soundBtn').textContent=soundOn?'소리 ON':'소리 OFF';
-  if(soundOn){resumeAudio();sndClick()}
+  if(soundOn){resumeAudio();sndClick()}else stopBGM();
 });
 $('rulesBtn').addEventListener('click',function(){
   resumeAudio();sndClick();$('rulesOverlay').classList.add('show');
@@ -2841,7 +3782,10 @@ $('rulesCloseTop').addEventListener('click',closeRules);
 $('nextBtn').addEventListener('click',function(){
   resumeAudio();sndClick();
   if(finalShown){
-    if(stageCleared&&currentStage<MAX_STAGE){startMatch(currentStage+1);return}
+    if(stageCleared&&currentStage<MAX_STAGE){
+      $('resultOverlay').classList.remove('show');
+      var nextStage=currentStage+1;
+      openStory(nextStage,function(){startMatch(nextStage)});return}
     if(stageCleared){$('resultOverlay').classList.remove('show');openStageSelect();return}
     startMatch(currentStage);return;
   }
@@ -2858,6 +3802,7 @@ $('againBtn').addEventListener('click',function(){
   startMatch(currentStage);
 });
 document.addEventListener('pointerdown',resumeAudio,{once:true});
+document.addEventListener('keydown',resumeAudio,{once:true});
 
 /* PWA: sw.js는 index.html과 같은 폴더에 있을 때만 등록된다.
    없는 환경(미리보기 등)에서는 조용히 건너뛰고 게임은 그대로 동작한다. */
